@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Valeria's Drawing Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Valeria: designer, CAD professional and AI app developer. AutoCAD drafting, BIM in Revit and ArchiCAD, architectural visualisation, and maker of Draftline CAD.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Azeret+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap">
+<!--
+  COPY RULE: Valeria is a designer. Never give her the title "architect" (a protected title until she
+  is registered). Describing the work itself ("architectural visualization", "interior architecture") is fine.
+  To change the name everywhere, edit SITE.name in the script at the bottom.
+-->
+<style>
+/* Layout: one long drafting sheet. Fixed CAD chrome (top bar + command line) frames a stack of
+   "sheets": cover (interactive grid + throwable name), work, videos, title block. */
+:root{
+  --ink:#0c1117;        /* sheet ground, blue-black */
+  --ink-2:#111922;      /* raised panels */
+  --ink-3:#18222d;      /* chrome */
+  --grid:#16212b;       /* minor grid */
+  --grid-2:#1f2d3a;     /* major grid */
+  --rule:#2a3846;       /* panel edges */
+  --fg:#dbe4ec;
+  --muted:#8697a8;
+  --faint:#5b6b7b;
+  --amber:#f0a43a;      /* Draftline accent: the pen */
+  --amber-ink:#1d1405;
+  --cyan:#5cb6ff;       /* selection, grips */
+  --red:#ef6b5b;        /* centre lines, redline notes */
+  --display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"Azeret Mono",ui-monospace,"Courier New",monospace;
+  --hand:"Architects Daughter","Comic Sans MS",cursive;
+  --bar-h:44px;
+  --cmd-h:58px;
+  color-scheme:dark;
+}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar-h) + 12px)}
+body{background:var(--ink);color:var(--fg);font-family:var(--display);font-size:16px;line-height:1.55;
+  padding-bottom:calc(var(--cmd-h) + env(safe-area-inset-bottom,0px));overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--ink-3)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:2px}
+::selection{background:rgba(240,164,58,.35)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono)}
+.hand{font-family:var(--hand)}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;height:var(--bar-h);background:rgba(17,25,34,.92);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.topbar .wrap{height:100%;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+.brand svg{width:26px;height:26px;flex:none}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--muted);padding:5px 9px;border:1px solid transparent;border-radius:3px;letter-spacing:.04em}
+.nav a:hover{color:var(--amber);border-color:rgba(240,164,58,.45);background:rgba(240,164,58,.07)}
+.status{font-family:var(--mono);font-size:11px;color:var(--ink);background:var(--amber);padding:3px 8px;border-radius:2px;white-space:nowrap}
+@media (max-width:620px){.status{display:none}.nav a{padding:5px 6px;font-size:11px}.brand span{display:none}}
+
+/* ---------- sheet headers ---------- */
+.sheet-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;border-top:1px solid var(--rule);padding-top:14px;margin-bottom:28px}
+.sheet-no{font-family:var(--mono);font-size:12px;color:var(--amber);letter-spacing:.08em}
+.sheet-head h2{margin:0;font-size:clamp(30px,5vw,52px);line-height:1;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.sheet-head .meta{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.06em}
+section{padding-block:72px}
+
+/* ---------- cover / hero ---------- */
+.cover{position:relative;padding-block:0;border-bottom:1px solid var(--rule);overflow:hidden;touch-action:pan-y}
+.cover canvas#board{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cover.drawing-on{cursor:none}
+.cover .wrap{position:relative;z-index:2;padding-block:56px 64px;pointer-events:none}
+.cover .wrap a,.cover .wrap button,.cover .ch{pointer-events:auto}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;display:flex;flex-wrap:wrap;gap:6px 18px}
+.eyebrow b{color:var(--amber);font-weight:500}
+h1.name{margin:22px 0 10px;font-size:clamp(76px,17vw,232px);line-height:.86;font-weight:700;letter-spacing:-.035em;
+  text-transform:uppercase;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.ch{display:inline-block;cursor:grab;will-change:transform;touch-action:none;position:relative}
+.ch:hover{color:var(--amber)}
+.ch.held{cursor:grabbing;color:var(--amber)}
+.degree{font-family:var(--mono);font-size:13px;color:var(--fg);letter-spacing:.03em;margin:0 0 26px;display:flex;align-items:center;gap:10px}
+.degree::before{content:"";width:28px;height:1px;background:var(--amber)}
+.roles{display:flex;flex-wrap:wrap;gap:30px 26px;margin:0 0 30px;padding:18px 0 0;list-style:none}
+.roles li{position:relative;font-size:clamp(20px,2.6vw,30px);font-weight:500;line-height:1.1}
+.roles li .dim{position:absolute;left:0;right:0;top:-16px;height:10px;border-left:1px solid var(--cyan);border-right:1px solid var(--cyan);pointer-events:none}
+.roles li .dim::before{content:"";position:absolute;left:0;right:0;top:5px;height:1px;background:var(--cyan);opacity:.7}
+.roles li .dim i{position:absolute;left:50%;top:-11px;transform:translateX(-50%);font:500 10px var(--mono);font-style:normal;color:var(--cyan);background:var(--ink);padding:0 4px;white-space:nowrap}
+.lede{max-width:60ch;color:var(--muted);font-size:18px;margin:0 0 28px}
+.lede strong{color:var(--fg);font-weight:500}
+.cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:relative;z-index:3}
+.btn{font:500 14px var(--display);letter-spacing:.04em;text-decoration:none;padding:11px 18px;border-radius:3px;border:1px solid var(--rule);background:var(--ink-2);color:var(--fg);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--amber);color:var(--amber)}
+.btn.primary{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.btn.primary:hover{background:#ffb64f;color:var(--amber-ink)}
+.note{font-family:var(--hand);color:var(--red);font-size:18px;line-height:1.25;transform:rotate(-2deg);display:inline-block}
+.cover .note{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:26px;max-width:230px;text-align:right}
+@media (max-width:760px){.cover .note{position:static;margin-top:24px;text-align:left}}
+
+/* crosshair (mouse only, inside the cover) */
+.xhair{position:fixed;left:0;top:0;pointer-events:none;z-index:45;display:none}
+.xhair .h,.xhair .v{position:fixed;background:rgba(220,228,236,.42)}
+.xhair .h{height:1px;left:0;right:0}
+.xhair .v{width:1px;top:0;bottom:0}
+.xhair .box{position:fixed;width:12px;height:12px;border:1px solid var(--fg);transform:translate(-6px,-6px)}
+.xhair .tip{position:fixed;font:500 10px var(--mono);color:var(--cyan);transform:translate(12px,10px);white-space:nowrap;background:rgba(12,17,23,.8);padding:1px 4px}
+
+/* ---------- work ---------- */
+.project{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:start;margin-top:56px}
+@media (max-width:640px){.project{margin-top:0}}
+@media (max-width:940px){.project{grid-template-columns:1fr}}
+.shot-wrap{perspective:1400px;position:relative}
+.shot{position:relative;border:1px solid var(--rule);border-radius:6px;background:var(--ink-3);box-shadow:0 30px 60px -30px rgba(0,0,0,.8);
+  transform-style:preserve-3d;transition:transform .25s ease-out}
+.shot .chrome{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--rule);font:500 11px var(--mono);color:var(--muted)}
+.shot .chrome i{width:9px;height:9px;border-radius:50%;background:var(--grid-2)}
+.shot .chrome span{margin-left:8px}
+.shot img{display:block;width:100%;height:auto;border-radius:0 0 6px 6px}
+.redline{position:absolute;font-family:var(--hand);color:var(--red);font-size:17px;line-height:1.15;pointer-events:none;white-space:nowrap}
+.redline svg{position:absolute;overflow:visible}
+.redline svg path{fill:none;stroke:var(--red);stroke-width:1.6;stroke-linecap:round}
+.r1{left:2%;top:-34px}.r1 svg{left:120px;top:16px}
+.r2{right:2%;top:-34px;text-align:right}.r2 svg{right:40px;top:16px}
+.r3{left:28%;bottom:-38px}.r3 svg{left:-26px;top:-36px}
+@media (max-width:1100px) and (min-width:941px){.r2{display:none}}
+@media (max-width:640px){.redline{display:none}}
+.project + .project, .project.more{margin-top:110px}
+.project.flip .shot-wrap{order:2}
+@media (max-width:940px){.project.flip .shot-wrap{order:0}}
+.views{position:relative}
+.views img{transition:opacity .6s ease}
+.views img + img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.views.alt img:first-child{opacity:0}.views.alt img + img{opacity:1}
+.viewtabs{display:flex;gap:4px;margin-left:auto}
+.viewtabs button{font:500 10px var(--mono);border:1px solid var(--rule);background:none;color:var(--muted);border-radius:2px;padding:2px 7px;cursor:pointer}
+.viewtabs button[aria-pressed="true"]{color:var(--amber);border-color:rgba(240,164,58,.55)}
+.mono-card{border:1px solid var(--rule);border-radius:6px;background:#121212;color:#f2f2f2;padding:22px;display:grid;gap:18px}
+.mono-card .mark{width:84px;height:84px;border-radius:16px;background:#f2f2f2;color:#111;display:grid;place-items:center;font:700 48px var(--display)}
+.mono-card .swatches{display:flex;gap:0;border-radius:3px;overflow:hidden;height:22px}
+.mono-card .swatches i{flex:1}
+.mods{display:flex;flex-wrap:wrap;gap:6px}
+.mods span{font:500 11px var(--mono);border:1px solid #3a3a3a;color:#cfcfcf;border-radius:2px;padding:3px 7px;transition:background .2s,color .2s}
+.mods span:hover{background:#f2f2f2;color:#111}
+.credit{font-size:13px;color:var(--faint)}
+.credit a{color:var(--muted)}
+.proj-copy h3{font-size:clamp(28px,4vw,40px);line-height:1;margin:0 0 6px;font-weight:600}
+.proj-copy .kicker{font:500 12px var(--mono);color:var(--amber);letter-spacing:.08em;margin-bottom:12px}
+.proj-copy p{color:var(--muted);margin:0 0 16px;max-width:60ch}
+.proj-copy p strong{color:var(--fg);font-weight:500}
+.kbd{font:500 12px var(--mono);color:var(--amber);background:rgba(240,164,58,.08);border:1px solid rgba(240,164,58,.35);border-radius:2px;padding:0 5px;white-space:nowrap}
+.feats{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.feats li{background:var(--ink);padding:10px 12px;font-size:14px;line-height:1.35}
+.feats li b{display:block;font:500 10px var(--mono);color:var(--faint);letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font:500 11px var(--mono);color:var(--muted);border:1px solid var(--rule);border-radius:2px;padding:3px 7px}
+
+/* hatch library */
+.hatch-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:64px 0 14px}
+.hatch-head h4{margin:0;font-size:20px;font-weight:600}
+.hatch-head span{font:12px var(--mono);color:var(--faint)}
+.hatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.hatch{appearance:none;border:1px solid var(--rule);background:var(--ink-2);border-radius:4px;padding:0;color:var(--fg);cursor:pointer;text-align:left;overflow:hidden;
+  transition:transform .2s ease,border-color .2s ease}
+.hatch:hover{border-color:var(--amber);transform:translateY(-3px) rotate(-.6deg)}
+.hatch canvas{display:block;width:100%;aspect-ratio:3/2;max-width:100%}
+.hatch span{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;font:500 11px var(--mono);border-top:1px solid var(--rule)}
+.hatch span em{font-style:normal;color:var(--faint)}
+
+/* next project slot */
+.next{margin-top:64px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;border:1px dashed var(--faint);border-radius:6px;padding:24px}
+@media (max-width:760px){.next{grid-template-columns:1fr}}
+.next canvas{width:100%;aspect-ratio:16/10;max-width:100%;display:block;background:var(--ink-2);border-radius:4px}
+.next h3{margin:0 0 6px;font-size:28px;font-weight:600}
+.next p{margin:0;color:var(--muted);max-width:52ch}
+
+/* ---------- videos ---------- */
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:40px;align-items:start}
+@media (max-width:860px){.reels{grid-template-columns:repeat(3,minmax(240px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;margin-inline:-4px;padding-inline:4px}
+  .reel{scroll-snap-align:center}}
+.reel{position:relative;animation:bob 6s ease-in-out infinite}
+.reel:nth-child(2){animation-delay:-2s;margin-top:40px}
+.reel:nth-child(3){animation-delay:-4s;margin-top:14px}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.phone{position:relative;border:1px solid var(--rule);border-radius:22px;padding:8px;background:var(--ink-3);transition:transform .3s ease;transform-style:preserve-3d}
+.phone video{display:block;width:100%;aspect-ratio:9/16;max-width:100%;object-fit:cover;border-radius:15px;background:#000}
+.sound{position:absolute;right:18px;bottom:18px;font:500 11px var(--mono);border:1px solid rgba(255,255,255,.25);background:rgba(12,17,23,.72);color:#fff;border-radius:20px;padding:7px 11px;cursor:pointer;backdrop-filter:blur(6px)}
+.sound[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.reel figcaption{display:flex;justify-content:space-between;margin-top:10px;font:500 11px var(--mono);color:var(--muted);letter-spacing:.05em}
+.reel figcaption b{color:var(--amber);font-weight:500}
+.reels-note{margin-top:26px}
+
+/* ---------- about / title block ---------- */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+@media (max-width:860px){.about{grid-template-columns:1fr}}
+.about .big{font-size:clamp(24px,3.2vw,34px);line-height:1.2;font-weight:500;margin:0 0 18px;text-wrap:balance}
+.about .big em{font-style:normal;color:var(--amber)}
+.about p{color:var(--muted);max-width:60ch;margin:0 0 14px}
+.about p strong{color:var(--fg);font-weight:500}
+.collab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 0;font:500 12px var(--mono);color:var(--fg)}
+.collab span{border:1px solid var(--rule);padding:6px 10px;border-radius:2px;background:var(--ink-2)}
+.collab i{color:var(--amber);font-style:normal}
+.tblock{border:2px solid var(--fg);font-family:var(--mono);font-size:12px}
+.tblock .row{display:grid;grid-template-columns:120px minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.tblock .row:last-child{border-bottom:0}
+.tblock .k{padding:10px 12px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase;font-size:10px;border-right:1px solid var(--rule)}
+.tblock .v{padding:9px 12px;color:var(--fg);font-size:13px;line-height:1.4;min-width:0}
+.tblock .v.lg{font:600 22px var(--display);letter-spacing:.02em;text-transform:uppercase}
+.tblock .stamp{display:inline-block;border:2px solid var(--amber);color:var(--amber);padding:2px 8px;transform:rotate(-3deg);font-weight:600;letter-spacing:.1em}
+.what{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.what li{font-size:14px;border:1px solid var(--rule);border-radius:999px;padding:6px 12px;color:var(--fg);background:var(--ink-2)}
+.contact{margin-top:28px;border:1px solid var(--amber);border-radius:4px;padding:16px 18px;background:rgba(240,164,58,.05);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.contact .lbl{font:500 11px var(--mono);color:var(--amber);letter-spacing:.1em;text-transform:uppercase;width:100%}
+.contact a{font:600 clamp(20px,2.6vw,28px) var(--display);color:var(--fg);text-decoration:none;border-bottom:2px solid rgba(240,164,58,.5);min-width:0;overflow-wrap:anywhere}
+.contact a:hover{color:var(--amber);border-color:var(--amber)}
+.contact .btn{padding:8px 14px;font-size:13px}
+footer{border-top:1px solid var(--rule);padding-block:22px 30px;font:11px var(--mono);color:var(--faint);letter-spacing:.06em}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px}
+
+/* ---------- command line ---------- */
+.cmd{position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(17,25,34,.96);border-top:1px solid var(--rule);backdrop-filter:blur(8px);
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+.cmd .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding-block:6px}
+.cmd .hist{grid-column:1/-1;font:12px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd .hist b{color:#7fcf8a;font-weight:500}
+.cmd .hist em{color:var(--red);font-style:normal}
+.cmd label{display:flex;align-items:center;gap:8px;font:500 12px var(--mono);color:var(--amber);min-width:0}
+.cmd input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--rule);color:var(--fg);font:13px var(--mono);padding:3px 2px;text-transform:uppercase}
+.cmd input:focus{outline:none;border-color:var(--amber)}
+.cmd .toggles{display:flex;gap:4px;align-items:center}
+.cmd .toggles button,.chips button{font:500 10px var(--mono);letter-spacing:.06em;border:1px solid var(--rule);background:none;color:var(--faint);border-radius:2px;padding:3px 7px;cursor:pointer}
+.cmd .toggles button[aria-pressed="true"]{color:var(--amber);border-color:rgba(240,164,58,.55);background:rgba(240,164,58,.08)}
+.cmd .coords{font:11px var(--mono);color:var(--muted);min-width:150px;text-align:right;font-variant-numeric:tabular-nums}
+.chips{display:none;gap:6px;overflow-x:auto}
+.chips button{color:var(--fg);padding:6px 10px;font-size:11px;flex:none}
+@media (max-width:700px), (pointer:coarse){
+  .cmd label,.cmd .coords{display:none}
+  .cmd .wrap{grid-template-columns:minmax(0,1fr)}
+  .chips{display:flex}
+  .cmd .toggles{display:none}
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reel{animation:none}
+  .hatch,.shot,.phone{transition:none}
+}
+</style>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Back to top">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="12" fill="#121a22" stroke="#2a3846"/>
+        <path d="M14 2v60M28 2v60M42 2v60M2 18h60M2 32h60M2 46h60" stroke="#1f2d3a" stroke-width="1"/>
+        <path d="M14 48 L48 16" stroke="#f0a43a" stroke-width="6" stroke-linecap="round"/><path d="M14 48 H52" stroke="#f0a43a" stroke-width="6" stroke-linecap="round"/>
+        <path d="M22 48 A9 9 0 0 0 20.5 42.5" stroke="#f0a43a" stroke-width="3" fill="none"/><circle cx="48" cy="16" r="5" fill="#f0a43a"/></svg>
+      <span data-name>Valeria</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#work">Work</a><a href="#videos">Videos</a><a href="#about">About</a><a href="#contact">Contact</a>
+    </nav>
+    <span class="status">Open to projects</span>
+  </div>
+</header>
+
+<main id="top">
+  <section class="cover" id="cover" aria-label="Introduction">
+    <canvas id="board" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="eyebrow"><span><b>Sheet 00</b> · Cover</span><span>Scale 1:1</span><span>Units mm</span><span>Rev A</span></div>
+      <h1 class="name" id="name" aria-label="Valeria"></h1>
+      <p class="degree" id="degree">Finishing a Bachelor of Interior Architecture (Honours)</p>
+      <ul class="roles" id="roles">
+        <li>Designer</li><li>CAD professional</li><li>AI app developer</li>
+      </ul>
+      <p class="lede">I draw the parts of a building you walk through: <strong>walls, openings, doors, windows and stairs</strong>. I draft them in <strong>AutoCAD</strong>, model them in <strong>BIM</strong>, bring them to life as <strong>architectural visualisations</strong>, and build the software I want to draw them with.</p>
+      <div class="cta">
+        <a class="btn primary" href="#work">See my apps ↓</a>
+        <button class="btn" type="button" id="explodeBtn">Explode the name</button>
+      </div>
+      <p class="note" id="coverNote">grab a letter and throw it ↗<br>or drag on the grid to draw a wall</p>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <div class="sheet-head"><span class="sheet-no">A-101</span><h2>Work</h2><span class="meta">3 APPS · MORE BEING ADDED</span></div>
+
+      <article class="project">
+        <div class="shot-wrap" id="shotWrap">
+          <div class="shot" id="shot">
+            <div class="chrome"><i></i><i></i><i></i><span>Draftline CAD · PL-01 bracket (sample).dl</span></div>
+            <img src="media/draftline-app.png" width="800" height="500" alt="Draftline CAD showing a dimensioned mounting bracket drawing, layers panel, ribbon of drawing tools and a command line">
+          </div>
+          <div class="redline r1">7 ribbon tabs, Draw to Details
+            <svg width="40" height="40"><path d="M0 0 C10 10 18 18 26 34 M20 30 L26 34 L28 27"/></svg></div>
+          <div class="redline r2">layers with real lineweights
+            <svg width="40" height="40"><path d="M30 0 C26 12 26 22 32 36 M26 32 L32 36 L35 30"/></svg></div>
+          <div class="redline r3">type it like the classics: L, PL, REC, TR, EX…
+            <svg width="40" height="40"><path d="M10 30 C10 20 8 10 0 0 M-4 6 L0 0 L6 3"/></svg></div>
+        </div>
+        <div class="proj-copy">
+          <div class="kicker">MY OWN APP · WINDOWS</div>
+          <h3>Draftline CAD</h3>
+          <p>A drafting app I designed and built for the drawings I make every day. You draw at true scale with snaps, ortho and polar tracking, or type commands like <span class="kbd">L</span> <span class="kbd">PL</span> <span class="kbd">REC</span> <span class="kbd">TR</span> into the command line.</p>
+          <p>Then it does the interior architecture: <strong>walls, doors, windows, stairs and roofs</strong>, door and window tags and schedules, levels, blocks and a hatch library. It plots to PDF, opens AutoCAD <strong>DWG / DXF</strong> files and shows the model in 3D as a white model with lit windows.</p>
+          <ul class="feats">
+            <li><b>Draw</b>Lines, arcs, polylines, trim, extend, fillet, offset</li>
+            <li><b>Build</b>Walls, doors, windows, stairs, roofs</li>
+            <li><b>Annotate</b>Dimensions, text, leaders, D/W tags</li>
+            <li><b>Sheet</b>Layouts, title blocks, plot to PDF</li>
+            <li><b>Files</b>DWG / DXF in, PDF out</li>
+            <li><b>3D</b>Axonometric, white model, textures</li>
+          </ul>
+          <div class="tags"><span class="tag">HTML + JavaScript</span><span class="tag">Python launcher</span><span class="tag">WebView2 window</span><span class="tag">Windows .exe</span></div>
+        </div>
+      </article>
+
+      <div class="hatch-head"><h4>A few hatches from Draftline's library</h4><span>tap one to change its scale</span></div>
+      <div class="hatches" id="hatches"></div>
+
+      <article class="project flip">
+        <div class="shot-wrap">
+          <div class="shot">
+            <div class="chrome"><i></i><i></i><i></i><span>Strata · Sample house</span>
+              <div class="viewtabs" role="group" aria-label="Strata view"><button type="button" data-v="0" aria-pressed="true">Plan</button><button type="button" data-v="1" aria-pressed="false">3D</button></div></div>
+            <div class="views" id="strataViews">
+              <img src="media/strata-plan.png" width="600" height="375" alt="Strata showing the ground floor plan of a sample house with living and kitchen, two bedrooms, bath, laundry and hall, dimensioned, with the project browser and properties panels">
+              <img src="media/strata-3d.png" width="600" height="375" alt="Strata's 3D view of the same sample house: a brick house with a hip roof among trees">
+            </div>
+          </div>
+        </div>
+        <div class="proj-copy">
+          <div class="kicker">MY OWN APP · BIM · WINDOWS</div>
+          <h3>Strata</h3>
+          <p>My BIM app for houses and interiors. One model gives you the floor plans, sections, elevations, 3D views, interior elevations and schedules, and they all stay in step. Type <span class="kbd">WA</span> to draw a wall, or pick a tool from the ribbon.</p>
+          <p>It goes past the building shell too: <strong>joinery, a kitchen designer, wall details, services and sun studies</strong>, landscape with plant lists and tree protection zones, design checks against site rules, and presentation boards. It opens and saves <strong>IFC</strong>, and exports PDF drawing sets, DXF, PNG and CSV.</p>
+          <ul class="feats">
+            <li><b>Model</b>Walls, doors, windows, roofs, stairs, rooms</li>
+            <li><b>Documents</b>Sheets, title blocks, PDF drawing sets</li>
+            <li><b>Annotate</b>Grids, spot levels, area tables, wall dims</li>
+            <li><b>Interiors</b>Interior elevations, kitchen, joinery</li>
+            <li><b>Site</b>Landscape, boundary + site rule checks</li>
+            <li><b>Files</b>IFC in and out, DXF, PDF, CSV</li>
+          </ul>
+          <div class="tags"><span class="tag">HTML + JavaScript</span><span class="tag">Python launcher</span><span class="tag">WebView2 window</span><span class="tag">IFC</span></div>
+        </div>
+      </article>
+
+      <article class="project">
+        <div class="mono-card" aria-label="Atlas: black, white and grey colour scheme">
+          <div style="display:flex;gap:16px;align-items:center"><div class="mark" aria-hidden="true">A</div>
+            <div><div class="mono" style="font-size:11px;letter-spacing:.1em;color:#9a9a9a">GREY PALETTES</div><div style="font-size:22px;font-weight:600">Black &amp; white · warm · cool</div></div></div>
+          <div class="swatches" aria-hidden="true"><i style="background:#000"></i><i style="background:#1a1a1a"></i><i style="background:#333"></i><i style="background:#4d4d4d"></i><i style="background:#666"></i><i style="background:#808080"></i><i style="background:#999"></i><i style="background:#b3b3b3"></i><i style="background:#ccc"></i><i style="background:#e6e6e6"></i><i style="background:#fff"></i></div>
+          <div class="swatches" aria-hidden="true"><i style="background:#2b2826"></i><i style="background:#45403c"></i><i style="background:#625b55"></i><i style="background:#847b74"></i><i style="background:#a69e97"></i><i style="background:#c8c1ba"></i><i style="background:#e4dfda"></i><i style="background:#f3f0ed"></i></div>
+          <div class="mods" aria-label="Modules">
+            <span>Architecture</span><span>Structure</span><span>Steel</span><span>Wood</span><span>Rebar</span><span>MEP</span><span>Clash</span><span>Civil</span><span>Sitework</span><span>Planning</span><span>Phases</span><span>Cost</span><span>Furniture</span><span>Drafting</span><span>Analysis</span><span>Scripting</span>
+          </div>
+        </div>
+        <div class="proj-copy">
+          <div class="kicker">MY CUSTOM BUILD · BIM</div>
+          <h3>Atlas</h3>
+          <p>My own build of <strong>Lapin</strong>, the open-source BIM app. I rebranded it as Atlas and restyled it in black, white and warm and cool greys, with three ready-made grey palettes in the colour picker. I build and install it myself from Lapin's source code.</p>
+          <p class="credit">Based on Lapin by Ciuntuc BIM Studio, MIT licence. <a href="https://github.com/Ciuntuc-BIM-Studio/lapin" target="_blank" rel="noopener">Lapin on GitHub ↗</a></p>
+          <div class="tags"><span class="tag">Rust</span><span class="tag">TypeScript</span><span class="tag">Tauri</span><span class="tag">Windows installer</span></div>
+        </div>
+      </article>
+
+      <div class="next">
+        <canvas id="pencil" width="640" height="400" aria-label="A floor plan being drawn line by line"></canvas>
+        <div>
+          <div class="kicker mono" style="font-size:12px;color:var(--amber);letter-spacing:.08em;margin-bottom:8px">A-102 · IN PROGRESS</div>
+          <h3>More apps on the way</h3>
+          <p>Syntra and more of my apps, plus AutoCAD plans, BIM models and visualisations. This sheet fills in as each one is ready.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="videos">
+    <div class="wrap">
+      <div class="sheet-head"><span class="sheet-no">A-201</span><h2>Videos</h2><span class="meta">FOR INSTAGRAM + YOUTUBE · 9:16</span></div>
+      <div class="reels" id="reels">
+        <figure class="reel" style="margin:0">
+          <div class="phone"><video muted loop playsinline preload="metadata" poster="media/clip-blazer-poster.jpg" src="media/clip-blazer.mp4" aria-label="Video clip 01"></video>
+            <button class="sound" type="button" aria-pressed="false">Sound off</button></div>
+          <figcaption><span><b>Clip 01</b></span><span>0:25</span></figcaption>
+        </figure>
+        <figure class="reel" style="margin:0">
+          <div class="phone"><video muted loop playsinline preload="metadata" poster="media/clip-tee-poster.jpg" src="media/clip-tee.mp4" aria-label="Video clip 02"></video>
+            <button class="sound" type="button" aria-pressed="false">Sound off</button></div>
+          <figcaption><span><b>Clip 02</b></span><span>0:20</span></figcaption>
+        </figure>
+        <figure class="reel" style="margin:0">
+          <div class="phone"><video muted loop playsinline preload="metadata" poster="media/clip-scarf-poster.jpg" src="media/clip-scarf.mp4" aria-label="Video clip 03"></video>
+            <button class="sound" type="button" aria-pressed="false">Sound off</button></div>
+          <figcaption><span><b>Clip 03</b></span><span>0:49</span></figcaption>
+        </figure>
+      </div>
+      <p class="note reels-note">tap "Sound off" to hear one ↑</p>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="sheet-head"><span class="sheet-no">A-301</span><h2>About</h2><span class="meta">TITLE BLOCK</span></div>
+      <div class="about">
+        <div>
+          <p class="big">Interior architecture isn't decorating. It's <em>the walls, openings, doors, windows and stairs</em> that make a space work.</p>
+          <p>I'm a designer and CAD professional, finishing my <strong>Bachelor of Interior Architecture (Honours)</strong>. My job is to draw the plan: where every wall stands, where it opens, how you get up the stairs. The architect examines it, and we work it out together.</p>
+          <p>I draft in <strong>AutoCAD</strong>, model in <strong>BIM</strong> with <strong>Revit</strong> and <strong>ArchiCAD</strong>, my own app <strong>Strata</strong> and <strong>Atlas</strong> (my build of the open-source Lapin), and produce <strong>architectural visualisations</strong> so everyone can see the space before it's built.</p>
+          <p>I also build AI-powered apps. Draftline CAD came from that: a drafting tool shaped by the way I actually draw.</p>
+          <div class="collab" aria-label="How a plan gets made"><span>I draw the plan</span><i>→</i><span>architect examines it</span><i>→</i><span>we refine it together</span></div>
+          <ul class="what">
+            <li>Interior architecture</li><li>AutoCAD drafting + documentation</li><li>BIM modelling: Revit, ArchiCAD + my own Strata</li><li>Architectural visualisation</li><li>AI app development</li>
+          </ul>
+          <div class="contact" id="contact">
+            <span class="lbl">Let's work together · email me</span>
+            <a href="mailto:vmorich@yahoo.com" id="emailLink">vmorich@yahoo.com</a>
+            <button class="btn" type="button" id="copyEmail">Copy email</button>
+          </div>
+        </div>
+        <div class="tblock" role="table" aria-label="Title block">
+          <div class="row" role="row"><div class="k" role="cell">Drawn by</div><div class="v lg" role="cell" data-name>Valeria</div></div>
+          <div class="row" role="row"><div class="k" role="cell">Discipline</div><div class="v" role="cell">Designer · CAD professional · AI app developer</div></div>
+          <div class="row" role="row"><div class="k" role="cell">Study</div><div class="v" role="cell">Bachelor of Interior Architecture (Honours), finishing</div></div>
+          <div class="row" role="row"><div class="k" role="cell">Software</div><div class="v" role="cell">AutoCAD · Revit · ArchiCAD · My own: Draftline CAD, Strata · My build: Atlas (Lapin)</div></div>
+          <div class="row" role="row"><div class="k" role="cell">Works with</div><div class="v" role="cell">Architects, builders, clients</div></div>
+          <div class="row" role="row"><div class="k" role="cell">Contact</div><div class="v" role="cell">vmorich@yahoo.com</div></div>
+          <div class="row" role="row"><div class="k" role="cell">Status</div><div class="v" role="cell"><span class="stamp">OPEN TO PROJECTS</span></div></div>
+          <div class="row" role="row"><div class="k" role="cell">Sheet</div><div class="v" role="cell">01 of 01 · Scale 1:1 · Rev A</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="yr">2026</span> <span data-name>Valeria</span></span><span>Drawn in Draftline style</span><span>Type HELP in the command line for tricks</span></div></footer>
+
+<div class="xhair" id="xhair" aria-hidden="true"><div class="h"></div><div class="v"></div><div class="box"></div><div class="tip"></div></div>
+
+<div class="cmd" id="cmd">
+  <div class="wrap">
+    <div class="hist" id="hist" aria-live="polite"><b>Ready.</b> Type a command: HELP, EXPLODE, REGEN, LINE, CLEAR, GRID…</div>
+    <label for="cmdInput">Command: <input id="cmdInput" type="text" autocomplete="off" spellcheck="false" placeholder="HELP"></label>
+    <div class="toggles">
+      <button type="button" id="tGrid" aria-pressed="true">GRID</button>
+      <button type="button" id="tSnap" aria-pressed="true">SNAP</button>
+      <button type="button" id="tOrtho" aria-pressed="false">ORTHO</button>
+      <span class="coords" id="coords">X 0 · Y 0 mm</span>
+    </div>
+    <div class="chips" role="group" aria-label="Commands">
+      <button type="button" data-cmd="EXPLODE">EXPLODE</button><button type="button" data-cmd="REGEN">REGEN</button>
+      <button type="button" data-cmd="WORK">WORK</button><button type="button" data-cmd="VIDEOS">VIDEOS</button>
+      <button type="button" data-cmd="ABOUT">ABOUT</button><button type="button" data-cmd="HELP">HELP</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SITE = { name: "Valeria" };
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = matchMedia('(pointer: fine)').matches;
+document.querySelectorAll('[data-name]').forEach(e => e.textContent = SITE.name);
+document.getElementById('yr').textContent = new Date().getFullYear();
+if (!FINE) document.getElementById('coverNote').innerHTML = 'grab a letter and throw it ↗<br>then tap REGEN below';
+
+/* ---------------- command line ---------------- */
+const hist = document.getElementById('hist');
+const say = (html) => { hist.innerHTML = html; };
+const state = { grid: true, snap: true, ortho: false };
+function setToggle(id, key, v) { state[key] = v; document.getElementById(id).setAttribute('aria-pressed', v); }
+document.getElementById('tGrid').onclick = () => run('GRID');
+document.getElementById('tSnap').onclick = () => run('SNAP');
+document.getElementById('tOrtho').onclick = () => run('ORTHO');
+const go = (id) => document.getElementById(id).scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
+const COMMANDS = {
+  HELP: () => say('<b>Commands:</b> EXPLODE (X) · REGEN (RE) · LINE (L) · CLEAR · GRID · SNAP · ORTHO · WORK · VIDEOS · ABOUT · CONTACT · TOP'),
+  EXPLODE: () => { Letters.explode(); say(RM ? '<em>Motion is reduced on this device, so the name stays put.</em>' : '<b>EXPLODE</b> 1 object exploded into ' + Letters.count() + ' letters. Type REGEN to put it back.'); },
+  REGEN: () => { Letters.regen(); say('<b>REGEN</b> Regenerating model.'); },
+  LINE: () => { go('cover'); say('<b>LINE</b> Specify first point: drag on the grid on the cover sheet.'); },
+  CLEAR: () => { Board.clear(); say('<b>CLEAR</b> Erased all walls you drew.'); },
+  GRID: () => { setToggle('tGrid', 'grid', !state.grid); say('<b>GRID</b> ' + (state.grid ? 'on' : 'off')); },
+  SNAP: () => { setToggle('tSnap', 'snap', !state.snap); say('<b>SNAP</b> ' + (state.snap ? 'on, 100 mm step' : 'off')); },
+  ORTHO: () => { setToggle('tOrtho', 'ortho', !state.ortho); say('<b>ORTHO</b> ' + (state.ortho ? 'on, walls run square' : 'off')); },
+  WORK: () => { go('work'); say('<b>WORK</b> Sheet A-101.'); },
+  VIDEOS: () => { go('videos'); say('<b>VIDEOS</b> Sheet A-201.'); },
+  ABOUT: () => { go('about'); say('<b>ABOUT</b> Sheet A-301.'); },
+  TOP: () => { go('top'); say('<b>TOP</b> Cover sheet.'); },
+  CONTACT: () => { go('contact'); say('<b>CONTACT</b> vmorich@yahoo.com'); },
+};
+document.getElementById('copyEmail').addEventListener('click', () => {
+  const email = 'vmorich@yahoo.com', btn = document.getElementById('copyEmail');
+  const done = () => { btn.textContent = 'Copied ✓'; say('<b>COPY</b> Email copied: ' + email); setTimeout(() => btn.textContent = 'Copy email', 2000); };
+  const fallback = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById('emailLink')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say('<b>SELECT</b> Email selected. Press Ctrl+C to copy it.'); };
+  try { navigator.clipboard.writeText(email).then(done, fallback); } catch (e) { fallback(); }
+});
+const ALIAS = { X: 'EXPLODE', RE: 'REGEN', L: 'LINE', '?': 'HELP', E: 'CLEAR', ERASE: 'CLEAR' };
+function run(raw) {
+  const c = raw.trim().toUpperCase(); if (!c) return;
+  const fn = COMMANDS[ALIAS[c] || c];
+  if (fn) fn(); else say('<em>Unknown command "' + c.replace(/[<>&"]/g, '') + '".</em> Type HELP.');
+}
+const input = document.getElementById('cmdInput');
+input.addEventListener('keydown', e => { if (e.key === 'Enter' || (e.key === ' ' && input.value.trim())) { e.preventDefault(); run(input.value); input.value = ''; } if (e.key === 'Escape') { input.value = ''; input.blur(); } });
+document.querySelectorAll('.chips [data-cmd]').forEach(b => b.onclick = () => run(b.dataset.cmd));
+document.getElementById('explodeBtn').onclick = () => run(Letters.isExploded() ? 'REGEN' : 'EXPLODE');
+// Like a CAD app: start typing anywhere and it goes to the command line.
+addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,[contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[a-z?]$/i.test(e.key)) { input.focus(); }
+});
+
+/* ---------------- cover: grid board + drawn walls ---------------- */
+const cover = document.getElementById('cover');
+const Board = (() => {
+  const cv = document.getElementById('board'), g = cv.getContext('2d');
+  const STEP = 20;              // px per grid step
+  const MM = 100 / STEP;        // 1 grid step = 100 mm
+  let W = 0, H = 0, dpr = 1, mouse = null, start = null, walls = [], par = { x: 0, y: 0 }, t = 0;
+  function size() { dpr = Math.min(2, devicePixelRatio || 1); W = cover.clientWidth; H = cover.clientHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  const snap = p => state.snap ? { x: Math.round(p.x / STEP) * STEP, y: Math.round(p.y / STEP) * STEP } : p;
+  function ortho(a, b) { if (!state.ortho) return b; return Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? { x: b.x, y: a.y } : { x: a.x, y: b.y }; }
+  function local(e) { const r = cover.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function wall(a, b, live) {
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy); if (len < 1) return;
+    const nx = -dy / len * 5, ny = dx / len * 5;   // 100 mm thick wall drawn as two lines
+    g.strokeStyle = live ? 'rgba(240,164,58,.9)' : '#f0a43a'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(a.x + nx, a.y + ny); g.lineTo(b.x + nx, b.y + ny); g.moveTo(a.x - nx, a.y - ny); g.lineTo(b.x - nx, b.y - ny); g.stroke();
+    g.fillStyle = 'rgba(240,164,58,.12)'; g.beginPath(); g.moveTo(a.x + nx, a.y + ny); g.lineTo(b.x + nx, b.y + ny); g.lineTo(b.x - nx, b.y - ny); g.lineTo(a.x - nx, a.y - ny); g.closePath(); g.fill();
+    // dimension line, offset to one side
+    const ox = -dy / len * 22, oy = dx / len * 22;
+    g.strokeStyle = 'rgba(92,182,255,.85)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(a.x + ox, a.y + oy); g.lineTo(b.x + ox, b.y + oy);
+    g.moveTo(a.x + ox * .3, a.y + oy * .3); g.lineTo(a.x + ox * 1.2, a.y + oy * 1.2);
+    g.moveTo(b.x + ox * .3, b.y + oy * .3); g.lineTo(b.x + ox * 1.2, b.y + oy * 1.2); g.stroke();
+    // slash ticks
+    [a, b].forEach(p => { g.beginPath(); g.moveTo(p.x + ox - 4, p.y + oy + 4); g.lineTo(p.x + ox + 4, p.y + oy - 4); g.stroke(); });
+    const mm = Math.round(len * MM / 10) * 10;
+    let ang = Math.atan2(dy, dx); if (ang > Math.PI / 2 || ang < -Math.PI / 2) ang += Math.PI;
+    g.save(); g.translate((a.x + b.x) / 2 + ox, (a.y + b.y) / 2 + oy); g.rotate(ang);
+    g.font = '500 11px "Azeret Mono", monospace'; g.textAlign = 'center'; g.fillStyle = '#5cb6ff';
+    const label = mm.toLocaleString('en-US').replace(/,/g, ' ');
+    const tw = g.measureText(label).width + 8; g.fillStyle = '#0c1117'; g.fillRect(-tw / 2, -14, tw, 12); g.fillStyle = '#5cb6ff'; g.fillText(label, 0, -4); g.restore();
+    // grips
+    g.fillStyle = '#5cb6ff'; [a, b].forEach(p => g.fillRect(p.x - 3, p.y - 3, 6, 6));
+  }
+  function frame() {
+    t += 1; g.clearRect(0, 0, W, H);
+    if (state.grid) {
+      const px = ((par.x % (STEP * 5)) + STEP * 5) % (STEP * 5), py = ((par.y % (STEP * 5)) + STEP * 5) % (STEP * 5);
+      g.lineWidth = 1;
+      for (let pass = 0; pass < 2; pass++) {
+        const step = pass ? STEP * 5 : STEP; g.strokeStyle = pass ? '#1f2d3a' : '#141e28';
+        g.beginPath();
+        for (let x = (pass ? px : px % STEP) - step; x < W + step; x += step) { g.moveTo(Math.round(x) + .5, 0); g.lineTo(Math.round(x) + .5, H); }
+        for (let y = (pass ? py : py % STEP) - step; y < H + step; y += step) { g.moveTo(0, Math.round(y) + .5); g.lineTo(W, Math.round(y) + .5); }
+        g.stroke();
+      }
+      // UCS icon
+      g.strokeStyle = '#5b6b7b'; g.beginPath(); g.moveTo(24, H - 24); g.lineTo(64, H - 24); g.moveTo(24, H - 24); g.lineTo(24, H - 64); g.stroke();
+      g.fillStyle = '#5b6b7b'; g.font = '10px "Azeret Mono", monospace'; g.fillText('X', 68, H - 20); g.fillText('Y', 20, H - 68);
+    }
+    walls.forEach(w => wall(w[0], w[1], false));
+    if (start && mouse) wall(start, ortho(start, snap(mouse)), true);
+    if (mouse && !start && FINE && cover.classList.contains('drawing-on')) {
+      const s = snap(mouse); g.strokeStyle = 'rgba(92,182,255,.8)'; g.strokeRect(s.x - 5, s.y - 5, 10, 10);
+    }
+    requestAnimationFrame(frame);
+  }
+  const onUI = e => e.target.closest('a,button,.ch,input');
+  cover.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' || e.button !== 0 || onUI(e)) return;
+    start = snap(local(e)); mouse = local(e); cover.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  cover.addEventListener('pointermove', e => {
+    mouse = local(e);
+    if (!RM) { par.x = (mouse.x - W / 2) * -.03; par.y = (mouse.y - H / 2) * -.03; }
+    cover.classList.toggle('drawing-on', FINE && !onUI(e));
+  });
+  cover.addEventListener('pointerup', e => {
+    if (!start) return;
+    const end = ortho(start, snap(local(e)));
+    if (Math.hypot(end.x - start.x, end.y - start.y) > 8) {
+      walls.push([start, end]); if (walls.length > 40) walls.shift();
+      const mm = Math.round(Math.hypot(end.x - start.x, end.y - start.y) * MM / 10) * 10;
+      say('<b>WALL</b> 100 mm thick, ' + mm.toLocaleString('en-US').replace(/,/g, ' ') + ' mm long. ' + walls.length + ' drawn. CLEAR erases them.');
+    }
+    start = null;
+  });
+  cover.addEventListener('pointerleave', () => { mouse = null; cover.classList.remove('drawing-on'); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && start) { start = null; say('<b>*Cancel*</b>'); } });
+  addEventListener('resize', size);
+  size(); requestAnimationFrame(frame);
+  return { clear() { walls = []; }, mm: MM, step: STEP };
+})();
+
+/* crosshair + coordinates */
+(() => {
+  const xh = document.getElementById('xhair'), h = xh.querySelector('.h'), v = xh.querySelector('.v'), box = xh.querySelector('.box'), tip = xh.querySelector('.tip');
+  const coords = document.getElementById('coords');
+  addEventListener('pointermove', e => {
+    const x = Math.round((e.clientX + scrollX) * Board.mm), y = Math.round((document.documentElement.scrollHeight - (e.clientY + scrollY)) * Board.mm);
+    coords.textContent = 'X ' + x.toLocaleString('en-US') + ' · Y ' + y.toLocaleString('en-US') + ' mm';
+    const show = FINE && cover.classList.contains('drawing-on');
+    xh.style.display = show ? 'block' : 'none';
+    if (show) { h.style.top = e.clientY + 'px'; v.style.left = e.clientX + 'px'; box.style.left = tip.style.left = e.clientX + 'px'; box.style.top = tip.style.top = e.clientY + 'px'; tip.textContent = x + ', ' + y; }
+  }, { passive: true });
+})();
+
+/* ---------------- the name: throwable letters ---------------- */
+const Letters = (() => {
+  const h1 = document.getElementById('name');
+  h1.setAttribute('aria-label', SITE.name);
+  h1.innerHTML = [...SITE.name].map(c => '<span class="ch" aria-hidden="true">' + (c === ' ' ? '&nbsp;' : c) + '</span>').join('');
+  const els = [...h1.querySelectorAll('.ch')];
+  const L = els.map(el => ({ el, x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, rest: { x: 0, y: 0, w: 0, h: 0 }, held: false }));
+  let mode = 'spring', grab = null, last = null, mouse = null;
+  function measure() {
+    const cr = cover.getBoundingClientRect();
+    L.forEach(l => { l.el.style.transform = 'none'; const r = l.el.getBoundingClientRect(); l.rest = { x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height }; });
+    L.forEach(l => apply(l));
+  }
+  function apply(l) { l.el.style.transform = 'translate(' + l.x.toFixed(1) + 'px,' + l.y.toFixed(1) + 'px) rotate(' + l.r.toFixed(2) + 'deg)'; }
+  function step() {
+    const W = cover.clientWidth, H = cover.clientHeight;
+    L.forEach(l => {
+      if (l.held) return;
+      if (mode === 'spring') {
+        l.vx += -l.x * .06; l.vy += -l.y * .06; l.vr += -l.r * .06;
+        if (mouse && FINE) {   // letters lean away from the cursor
+          const cx = l.rest.x + l.rest.w / 2 + l.x, cy = l.rest.y + l.rest.h / 2 + l.y, dx = cx - mouse.x, dy = cy - mouse.y, d = Math.hypot(dx, dy);
+          if (d < 140 && d > 1) { const f = (140 - d) / 140 * 1.6; l.vx += dx / d * f; l.vy += dy / d * f; l.vr += dx / d * f * .6; }
+        }
+        l.vx *= .82; l.vy *= .82; l.vr *= .82;
+      } else {
+        l.vy += .9; l.vx *= .995; l.vr *= .99;
+        const floor = H - 8 - (l.rest.y + l.rest.h), left = -l.rest.x + 4, right = W - 4 - (l.rest.x + l.rest.w), ceil = -l.rest.y;
+        if (l.y > floor) { l.y = floor; l.vy *= -.38; l.vx *= .86; l.vr *= .7; }
+        if (l.y < ceil) { l.y = ceil; l.vy *= -.4; }
+        if (l.x < left) { l.x = left; l.vx *= -.5; }
+        if (l.x > right) { l.x = right; l.vx *= -.5; }
+      }
+      l.x += l.vx; l.y += l.vy; l.r += l.vr;
+    });
+    if (mode === 'fall') {   // letters bump into each other
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+        const a = L[i], b = L[j];
+        const ax = a.rest.x + a.rest.w / 2 + a.x, ay = a.rest.y + a.rest.h / 2 + a.y, bx = b.rest.x + b.rest.w / 2 + b.x, by = b.rest.y + b.rest.h / 2 + b.y;
+        const min = (Math.min(a.rest.w, a.rest.h) + Math.min(b.rest.w, b.rest.h)) * .42, dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1;
+        if (d < min) { const p = (min - d) / 2, ux = dx / d, uy = dy / d;
+          if (!a.held) { a.x -= ux * p; a.y -= uy * p; a.vx -= ux * .4; a.vy -= uy * .4; }
+          if (!b.held) { b.x += ux * p; b.y += uy * p; b.vx += ux * .4; b.vy += uy * .4; } }
+      }
+    }
+    L.forEach(apply);
+    requestAnimationFrame(step);
+  }
+  els.forEach((el, i) => {
+    el.addEventListener('pointerdown', e => {
+      const l = L[i]; l.held = true; el.classList.add('held'); el.setPointerCapture(e.pointerId);
+      grab = { l, ox: e.clientX - l.x, oy: e.clientY - l.y }; last = { x: e.clientX, y: e.clientY, t: performance.now() }; e.preventDefault();
+    });
+    el.addEventListener('pointermove', e => {
+      if (!grab || grab.l !== L[i]) return;
+      const now = performance.now(), dt = Math.max(16, now - last.t);
+      grab.l.vx = (e.clientX - last.x) / dt * 16; grab.l.vy = (e.clientY - last.y) / dt * 16;
+      grab.l.x = e.clientX - grab.ox; grab.l.y = e.clientY - grab.oy; grab.l.r = grab.l.vx * 1.5;
+      last = { x: e.clientX, y: e.clientY, t: now };
+    });
+    const drop = () => { if (!grab || grab.l !== L[i]) return; grab.l.held = false; el.classList.remove('held');
+      if (mode === 'spring' && Math.hypot(grab.l.vx, grab.l.vy) > 14) { mode = 'fall'; say('<b>THROW</b> That letter took the rest with it. Type REGEN to rebuild.'); }
+      grab = null; };
+    el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
+  });
+  cover.addEventListener('pointermove', e => { const r = cover.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+  cover.addEventListener('pointerleave', () => mouse = null);
+  addEventListener('resize', () => { const m = mode; L.forEach(l => { l.x = l.y = l.r = 0; }); measure(); mode = m === 'fall' ? 'spring' : m; });
+  document.fonts.ready.then(measure); measure();
+  if (!RM) requestAnimationFrame(step);
+  return {
+    explode() { if (RM) return; mode = 'fall'; L.forEach(l => { l.vx = (Math.random() - .5) * 26; l.vy = -8 - Math.random() * 14; l.vr = (Math.random() - .5) * 18; }); document.getElementById('explodeBtn').textContent = 'Put it back'; },
+    regen() { mode = 'spring'; document.getElementById('explodeBtn').textContent = 'Explode the name'; },
+    isExploded: () => mode === 'fall', count: () => L.length,
+  };
+})();
+
+/* dimension labels over the roles, measured live */
+(() => {
+  const items = [...document.querySelectorAll('#roles li')];
+  items.forEach(li => { const d = document.createElement('span'); d.className = 'dim'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<i></i>'; li.prepend(d); });
+  const upd = () => items.forEach(li => { li.querySelector('.dim i').textContent = Math.round(li.offsetWidth * 0.2645 * 10) / 10 + ' mm'; });
+  document.fonts.ready.then(upd); addEventListener('resize', upd); upd();
+})();
+
+/* ---------------- screenshot tilt ---------------- */
+(() => {
+  const wrap = document.getElementById('shotWrap'), shot = document.getElementById('shot');
+  if (RM || !FINE) return;
+  wrap.addEventListener('pointermove', e => { const r = wrap.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    shot.style.transform = 'rotateY(' + (x * 10).toFixed(2) + 'deg) rotateX(' + (-y * 8).toFixed(2) + 'deg) translateZ(10px)'; });
+  wrap.addEventListener('pointerleave', () => shot.style.transform = '');
+})();
+
+/* ---------------- Strata: plan and 3D of the same model ---------------- */
+(() => {
+  const v = document.getElementById('strataViews'), tabs = [...document.querySelectorAll('.viewtabs button')];
+  let auto = !RM, i = 0;
+  const show = n => { i = n; v.classList.toggle('alt', n === 1); tabs.forEach((t, k) => t.setAttribute('aria-pressed', k === n)); };
+  tabs.forEach(t => t.addEventListener('click', () => { auto = false; show(+t.dataset.v); say('<b>VIEW</b> Strata ' + (i ? '3D view' : 'ground plan') + ', same model.'); }));
+  setInterval(() => { if (auto) show(1 - i); }, 3500);
+})();
+
+/* ---------------- hatch library ---------------- */
+(() => {
+  const host = document.getElementById('hatches');
+  const AMB = '#f0a43a', CY = '#5cb6ff', FG = 'rgba(219,228,236,.75)';
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const P = {
+    'Brick': (g, W, H, s) => { g.strokeStyle = AMB; const bh = 7 * s, bw = 22 * s; for (let y = 0, r = 0; y < H; y += bh, r++) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); for (let x = (r % 2 ? bw / 2 : 0); x < W; x += bw) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + bh); g.stroke(); } } },
+    'English bond': (g, W, H, s) => { g.strokeStyle = AMB; const bh = 7 * s; for (let y = 0, r = 0; y < H; y += bh, r++) { const bw = (r % 2 ? 11 : 22) * s; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); for (let x = (r % 2 ? bw / 2 : 0); x < W; x += bw) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + bh); g.stroke(); } } },
+    'Flemish bond': (g, W, H, s) => { g.strokeStyle = AMB; const bh = 7 * s, L = 22 * s, S = 11 * s; for (let y = 0, r = 0; y < H; y += bh, r++) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); let x = r % 2 ? -(L + S) / 2 : 0, k = 0; while (x < W) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + bh); g.stroke(); x += k++ % 2 ? S : L; } } },
+    'Herringbone paving': (g, W, H, s) => { g.strokeStyle = AMB; const u = 8 * s; for (let y = -H; y < H * 2; y += u * 2) for (let x = -W; x < W * 2; x += u * 2) { g.strokeRect(x + (y / 2 % (u * 2)), y, u * 2, u); g.strokeRect(x + (y / 2 % (u * 2)) + u * 2, y - u, u, u * 2); } },
+    'Basketweave paving': (g, W, H, s) => { g.strokeStyle = AMB; const u = 18 * s; for (let y = 0, j = 0; y < H; y += u, j++) for (let x = 0, i = 0; x < W; x += u, i++) { g.strokeRect(x, y, u, u); g.beginPath(); for (let k = 1; k < 3; k++) { if ((i + j) % 2) { g.moveTo(x + u * k / 3, y); g.lineTo(x + u * k / 3, y + u); } else { g.moveTo(x, y + u * k / 3); g.lineTo(x + u, y + u * k / 3); } } g.stroke(); } },
+    'Hexagon tiles': (g, W, H, s) => { g.strokeStyle = CY; const r = 9 * s, w = Math.sqrt(3) * r; for (let y = 0, j = 0; y < H + r * 2; y += r * 1.5, j++) for (let x = j % 2 ? w / 2 : 0; x < W + w; x += w) { g.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; g.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } g.closePath(); g.stroke(); } },
+    'Gravel': (g, W, H, s) => { g.strokeStyle = FG; seed = 11; for (let i = 0; i < 90 / s; i++) { const x = rnd() * W, y = rnd() * H, r = (1.5 + rnd() * 4) * s; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, rr = r * (.7 + rnd() * .5); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.stroke(); } },
+    'Earth': (g, W, H, s) => { g.strokeStyle = FG; const u = 12 * s; for (let y = 0; y < H + u; y += u) for (let x = 0; x < W + u; x += u * 2) { g.beginPath(); for (let k = 0; k < 3; k++) { g.moveTo(x + k * 3 * s, y + u * .8); g.lineTo(x + u * .9 + k * 3 * s, y); } g.stroke(); g.beginPath(); for (let k = 0; k < 3; k++) { g.moveTo(x + u, y + k * 3 * s + u * .2); g.lineTo(x + u * 2, y + k * 3 * s + u * .2); } g.stroke(); } },
+    'Concrete': (g, W, H, s) => { g.fillStyle = FG; g.strokeStyle = FG; seed = 3; for (let i = 0; i < 120 / s; i++) g.fillRect(rnd() * W, rnd() * H, 1.4, 1.4); for (let i = 0; i < 20 / s; i++) { const x = rnd() * W, y = rnd() * H, r = (2 + rnd() * 3) * s; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y + r); g.lineTo(x - r, y + r * .6); g.closePath(); g.stroke(); } },
+    'Decking': (g, W, H, s) => { g.strokeStyle = AMB; const bh = 9 * s; for (let y = 0, r = 0; y < H; y += bh, r++) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); const off = (r * 37 * s) % (90 * s); for (let x = off; x < W; x += 90 * s) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + bh); g.stroke(); } } },
+    'Corrugated sheet': (g, W, H, s) => { g.strokeStyle = CY; const u = 10 * s; for (let y = 0; y < H + u; y += u) { g.beginPath(); for (let x = 0; x <= W; x += 2) g.lineTo(x, y + Math.sin(x / (6 * s)) * 3 * s); g.stroke(); } },
+    'Crazy paving': (g, W, H, s) => { g.strokeStyle = AMB; seed = 21; const u = 22 * s; for (let y = -u; y < H + u; y += u) for (let x = -u; x < W + u; x += u) { const jx = () => (rnd() - .5) * u * .5; g.beginPath(); g.moveTo(x + jx(), y + jx()); g.lineTo(x + u + jx(), y + jx()); g.lineTo(x + u + jx(), y + u + jx()); g.lineTo(x + jx(), y + u + jx()); g.closePath(); g.stroke(); } },
+  };
+  const SCALES = [1, 1.6, .65];
+  Object.entries(P).forEach(([name, fn]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hatch';
+    b.innerHTML = '<canvas width="300" height="200"></canvas><span>' + name + '<em>1:20</em></span>';
+    host.appendChild(b);
+    const cv = b.querySelector('canvas'), g = cv.getContext('2d'); let si = 0, off = 0, hover = false;
+    const draw = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#111922'; g.fillRect(0, 0, 300, 200); g.save(); g.translate(-off % 60, -off % 60); g.lineWidth = 1.2; fn(g, 360, 260, SCALES[si] * 1.6); g.restore(); };
+    draw();
+    const loop = () => { if (!hover) return; off += .5; draw(); requestAnimationFrame(loop); };
+    b.addEventListener('pointerenter', () => { if (RM) return; hover = true; loop(); });
+    b.addEventListener('pointerleave', () => hover = false);
+    b.addEventListener('click', () => { si = (si + 1) % SCALES.length; b.querySelector('em').textContent = ['1:20', '1:10', '1:50'][si]; draw(); say('<b>HATCH</b> ' + name + ' at ' + ['1:20', '1:10', '1:50'][si] + '.'); });
+  });
+})();
+
+/* ---------------- next-project pencil (plan drawing itself) ---------------- */
+(() => {
+  const cv = document.getElementById('pencil'), g = cv.getContext('2d'), W = 640, H = 400;
+  // A small apartment plan: outer walls, a partition, door swings, a window and a stair.
+  const segs = [
+    [[80,60],[560,60]],[[560,60],[560,340]],[[560,340],[80,340]],[[80,340],[80,60]],
+    [[330,60],[330,190]],[[330,250],[330,340]],[[330,190],[400,190]],[[460,190],[560,190]],
+    ['arc',330,250,60,-Math.PI/2,0],['arc',400,190,60,0,Math.PI/2],
+    [[160,60],[260,60],'win'],
+    ...Array.from({length:7},(_,i)=>[[100+i*22,250],[100+i*22,320]]),[[100,250],[254,250]],[[100,320],[254,320]],
+  ];
+  const total = segs.length; let p = 0, hold = 0;
+  function seg(s, f) {
+    g.lineCap = 'round';
+    if (s[0] === 'arc') { const [, x, y, r, a0, a1] = s; g.strokeStyle = '#5cb6ff'; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.arc(x, y, r, a0, a0 + (a1 - a0) * f); g.stroke(); g.setLineDash([]);
+      if (f > .99) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a1) * r, y + Math.sin(a1) * r); g.stroke(); } return; }
+    const [[x0, y0], [x1, y1], kind] = s, x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f;
+    if (kind === 'win') { g.strokeStyle = '#111922'; g.lineWidth = 12; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.stroke(); g.strokeStyle = '#5cb6ff'; g.lineWidth = 1; [-4, 0, 4].forEach(o => { g.beginPath(); g.moveTo(x0, y0 + o); g.lineTo(x, y + o); g.stroke(); }); return; }
+    const outer = y0 === 60 && y1 === 60 || x0 === 560 && x1 === 560 || y0 === 340 && y1 === 340 || x0 === 80 && x1 === 80;
+    g.strokeStyle = '#f0a43a'; g.lineWidth = outer ? 8 : (x0 === x1 && y1 - y0 === 70 ? 1 : 5); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.stroke();
+    return [x, y];
+  }
+  function frame() {
+    g.fillStyle = '#111922'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#16212b'; g.lineWidth = 1; g.beginPath(); for (let x = 0; x < W; x += 20) { g.moveTo(x + .5, 0); g.lineTo(x + .5, H); } for (let y = 0; y < H; y += 20) { g.moveTo(0, y + .5); g.lineTo(W, y + .5); } g.stroke();
+    const n = Math.floor(p), f = p - n; let tip = null;
+    for (let i = 0; i < Math.min(n, total); i++) seg(segs[i], 1);
+    if (n < total) tip = seg(segs[n], f);
+    if (tip) { g.save(); g.translate(tip[0], tip[1]); g.rotate(-.6); g.fillStyle = '#f0a43a'; g.fillRect(0, -3, 34, 6); g.fillStyle = '#dbe4ec'; g.beginPath(); g.moveTo(0, -3); g.lineTo(-8, 0); g.lineTo(0, 3); g.fill(); g.restore(); }
+    g.font = '18px "Architects Daughter", cursive'; g.fillStyle = '#ef6b5b'; g.fillText(p >= total ? 'next sheet coming soon' : 'drawing…', 360, 380);
+    if (p < total) p += RM ? total : .035; else if (++hold > 180) { p = 0; hold = 0; }
+    requestAnimationFrame(frame);
+  }
+  if (RM) p = total;
+  document.fonts.ready.then(() => requestAnimationFrame(frame));
+})();
+
+/* ---------------- videos: play in view, one with sound ---------------- */
+(() => {
+  const vids = [...document.querySelectorAll('#reels video')];
+  const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); } }), { threshold: .35 });
+  if (!RM) vids.forEach(v => io.observe(v));
+  document.querySelectorAll('#reels .sound').forEach((b, i) => b.addEventListener('click', () => {
+    const v = vids[i], on = v.muted;
+    vids.forEach((o, j) => { o.muted = true; const bb = document.querySelectorAll('#reels .sound')[j]; bb.setAttribute('aria-pressed', 'false'); bb.textContent = 'Sound off'; });
+    if (on) { v.muted = false; v.play().catch(() => {}); b.setAttribute('aria-pressed', 'true'); b.textContent = 'Sound on'; say('<b>AUDIO</b> Clip 0' + (i + 1) + ' playing with sound.'); }
+  }));
+  if (!RM && FINE) document.querySelectorAll('#reels .phone').forEach(p => {
+    p.addEventListener('pointermove', e => { const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; p.style.transform = 'perspective(900px) rotateY(' + (x * 14) + 'deg) rotateX(' + (-y * 10) + 'deg)'; });
+    p.addEventListener('pointerleave', () => p.style.transform = '');
+  });
+})();
+</script>
+
+</html>
