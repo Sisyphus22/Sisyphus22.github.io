@@ -1,5 +1,5 @@
-# Valeria's Drawing Board
+# Plan & Form Studio
 
-My portfolio website: designer, CAD drafting, BIM and architectural visualisation, and maker of AI apps.
+My website: designer, CAD drafting, BIM and architectural visualisation, and maker of AI apps.
 
 **Live site:** https://sisyphus22.github.io/
