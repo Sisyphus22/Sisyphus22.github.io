@@ -280,6 +280,9 @@ body{margin:0;padding-bottom:0}img{max-width:100%}
 @media (prefers-reduced-motion:reduce){.js .sheetpic .over{display:none}}
 @media print{.js .sheetpic .over{display:none}}
 .sheetpic{background:#fff;overflow:hidden}.sheetpic img{border-radius:6px}
+.mix{display:grid;grid-template-columns:4fr 1fr;margin-bottom:24px;border-radius:4px;overflow:hidden}
+.mix div{padding:16px 20px;background:var(--amber);color:var(--amber-ink)}.mix div+div{background:#9dd5ca}
+.mix b{display:block;font-size:24px;line-height:1.15;font-weight:600}.mix span{font-size:16px}
 .big3 li{font-size:17px;line-height:1.45;padding:18px 20px}.big3 li b{font-size:13px;margin-bottom:8px;color:var(--amber);text-transform:none;letter-spacing:.02em}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}.pair .sheetpic img{aspect-ratio:3/2;object-fit:contain}
 .chips{list-style:none;margin:40px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.chips li{background:var(--ink-2);border:1px solid var(--rule);border-radius:20px;padding:6px 14px;font-size:15px}
@@ -287,7 +290,7 @@ body{margin:0;padding-bottom:0}img{max-width:100%}
 .ribpic{overflow-x:auto;margin-bottom:24px}.ribpic img{border-radius:6px}
 .tabs7{grid-template-columns:repeat(4,minmax(0,1fr))}
 .split3{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px;align-items:center}
-@media (max-width:760px){.pair,.split3{grid-template-columns:1fr}.tabs7{grid-template-columns:repeat(2,minmax(0,1fr))}.ribpic img{width:1100px;max-width:none}.feats.big3{grid-template-columns:1fr}}
+@media (max-width:760px){.pair,.split3{grid-template-columns:1fr}.tabs7{grid-template-columns:repeat(2,minmax(0,1fr))}.ribpic img{width:1100px;max-width:none}.feats.big3{grid-template-columns:1fr}.mix{grid-template-columns:3fr 2fr}.mix div{padding:14px}.mix b{font-size:19px}}
 .sheets{display:grid;gap:56px}
 .sheets figure{margin:0}
 .sheets figcaption{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin-top:16px}
@@ -336,20 +339,23 @@ body{margin:0;padding-bottom:0}img{max-width:100%}
 
 <section id="what"><div class="wrap">
   <div class="sheet-head"><h2>A 2D drafting tool first</h2></div>
-  <ul class="feats three big3">
+  <div class="mix"><div><b>About 80% CAD</b><span>2D drawing and drafting</span></div><div><b>20% BIM and 3D</b><span>Mostly to visualise</span></div></div>
+  <ul class="feats big3 four">
     <li><b>Like AutoCAD</b>Precise 2D drawing at real size: snaps, layers, line weights, dimensions, blocks and typed commands.</li>
-    <li><b>A bit like SketchUp</b>3D is built in. It grows from your plan, so you can see how it could look one day.</li>
+    <li><b>A little BIM</b>Sections and elevations come from your plan, so you don't draw them again from zero.</li>
+    <li><b>A bit like SketchUp</b>3D is built in, so you can see how it could look one day.</li>
     <li><b>Ready to show</b>Graphic styles turn the same drawing into pencil, pen, watercolour and more.</li>
   </ul>
 </div></section>
 
 <section id="see"><div class="wrap">
-  <div class="sheet-head"><h2>Plans and elevations that agree</h2></div>
+  <div class="sheet-head"><h2>Sections and elevations from your plan</h2></div>
+  <p class="lede">This is the BIM part. Draw the plan, then place a section line or an elevation, and Draftline draws the view for you.</p>
   <div class="sheets">
     <figure><div class="shot"><img src="media/draftline-plan.png" width="1600" height="1000" loading="lazy" alt="The floor plan of the sample house in Draftline, with walls, doors, windows and room names with their areas"></div>
       <figcaption><b>The plan</b><span>Draw walls at real size, then click to add doors and windows. Room tags work out the area for you.</span></figcaption></figure>
     <figure><div class="shot"><img src="media/draftline-elevation.png" width="1600" height="1000" loading="lazy" alt="The south elevation of the same house in Draftline, with heights, trees, people and a car"></div>
-      <figcaption><b>The elevations</b><span>All four sides are drawn from the plan, with heights, trees and people. Change the plan, press Update views, and they follow.</span></figcaption></figure>
+      <figcaption><b>The sections and elevations</b><span>Cut through the house or look at any side, with heights, trees and people. Change the plan, press Update views, and they follow.</span></figcaption></figure>
   </div>
 </div></section>
 
