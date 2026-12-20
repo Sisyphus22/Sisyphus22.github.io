@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Azeret+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one long drafting sheet. Fixed CAD chrome (top bar + command line) frames a stack of
-   "sheets": cover (interactive grid + throwable name), work, videos, title block. */
+   "sheets": cover (interactive grid), work, videos, title block. */
 :root{
   /* Palette: naturals, greens and teals. Dark sheets use these; .cream, .sage and .clay below change them. */
   --ink:#153a37;        /* dark sheet ground */
@@ -77,14 +77,11 @@ section{padding-block:72px}
 .cover canvas#board{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cover.drawing-on{cursor:none}
 .cover .wrap{position:relative;z-index:2;padding-block:56px 64px;pointer-events:none}
-.cover .wrap a,.cover .wrap button,.cover .ch{pointer-events:auto}
+.cover .wrap a,.cover .wrap button{pointer-events:auto}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;display:flex;flex-wrap:wrap;gap:6px 18px}
 .eyebrow b{color:var(--amber);font-weight:500}
-h1.name{margin:22px 0 10px;font-size:clamp(76px,17vw,232px);line-height:.86;font-weight:700;letter-spacing:-.035em;
+h1.name{margin:22px 0 10px;font-size:clamp(56px,11.6vw,150px);line-height:.9;font-weight:700;letter-spacing:-.035em;
   text-transform:uppercase;user-select:none;-webkit-user-select:none;white-space:nowrap}
-.ch{display:inline-block;cursor:grab;will-change:transform;touch-action:none;position:relative}
-.ch:hover{color:var(--amber)}
-.ch.held{cursor:grabbing;color:var(--amber)}
 .degree{font-family:var(--mono);font-size:13px;color:var(--fg);letter-spacing:.03em;margin:0 0 26px;display:flex;align-items:center;gap:10px}
 .degree::before{content:"";width:28px;height:1px;background:var(--amber)}
 .roles{display:flex;flex-wrap:wrap;gap:30px 26px;margin:0 0 30px;padding:18px 0 0;list-style:none}
@@ -331,7 +328,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px}
     <canvas id="board" aria-hidden="true"></canvas>
     <div class="wrap">
       <div class="eyebrow"><span><b>Sheet 00</b> · Cover</span><span>Scale 1:1</span><span>Units mm</span><span>Rev A</span></div>
-      <h1 class="name" id="name" aria-label="Valeria"></h1>
+      <h1 class="name">Plan &amp; Form <br>Studio</h1>
       <p class="degree" id="degree">Finishing a Bachelor of Interior Architecture (Honours)</p>
       <ul class="roles" id="roles">
         <li>Designer</li><li>CAD professional</li><li>AI app developer</li>
@@ -339,9 +336,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px}
       <p class="lede">I draw the parts of a building you walk through: <strong>walls, openings, doors, windows and stairs</strong>. I draft them in <strong>AutoCAD</strong>, model them in <strong>BIM</strong>, bring them to life as <strong>architectural visualisations</strong>, and build the software I want to draw them with.</p>
       <div class="cta">
         <a class="btn primary" href="#work">See my apps ↓</a>
-        <button class="btn" type="button" id="explodeBtn">Explode the name</button>
+        <a class="btn" href="#shop">Visit the shop</a>
       </div>
-      <p class="note" id="coverNote">grab a letter and throw it ↗<br>or drag on the grid to draw a wall</p>
+      <p class="note" id="coverNote">drag on the grid to draw a wall</p>
     </div>
   </section>
 
@@ -573,7 +570,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px}
 
 <div class="cmd" id="cmd">
   <div class="wrap">
-    <div class="hist" id="hist" aria-live="polite"><b>Ready.</b> Type a command: HELP, EXPLODE, REGEN, LINE, CLEAR, GRID…</div>
+    <div class="hist" id="hist" aria-live="polite"><b>Ready.</b> Type a command: HELP, LINE, CLEAR, GRID…</div>
     <label for="cmdInput">Command: <input id="cmdInput" type="text" autocomplete="off" spellcheck="false" placeholder="HELP"></label>
     <div class="toggles">
       <button type="button" id="tGrid" aria-pressed="true">GRID</button>
@@ -582,8 +579,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px}
       <span class="coords" id="coords">X 0 · Y 0 mm</span>
     </div>
     <div class="chips" role="group" aria-label="Commands">
-      <button type="button" data-cmd="EXPLODE">EXPLODE</button><button type="button" data-cmd="REGEN">REGEN</button>
-      <button type="button" data-cmd="WORK">WORK</button><button type="button" data-cmd="VIDEOS">VIDEOS</button>
+      
+      <button type="button" data-cmd="WORK">WORK</button><button type="button" data-cmd="SHOP">SHOP</button><button type="button" data-cmd="VIDEOS">VIDEOS</button>
       <button type="button" data-cmd="ABOUT">ABOUT</button><button type="button" data-cmd="HELP">HELP</button>
     </div>
   </div>
@@ -595,7 +592,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FINE = matchMedia('(pointer: fine)').matches;
 document.querySelectorAll('[data-name]').forEach(e => e.textContent = SITE.name);
 document.getElementById('yr').textContent = new Date().getFullYear();
-if (!FINE) document.getElementById('coverNote').innerHTML = 'grab a letter and throw it ↗<br>then tap REGEN below';
+if (!FINE) document.getElementById('coverNote').hidden = true;   // walls are drawn with a mouse or pen
 
 /* ---------------- command line ---------------- */
 const hist = document.getElementById('hist');
@@ -607,9 +604,7 @@ document.getElementById('tSnap').onclick = () => run('SNAP');
 document.getElementById('tOrtho').onclick = () => run('ORTHO');
 const go = (id) => document.getElementById(id).scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
 const COMMANDS = {
-  HELP: () => say('<b>Commands:</b> EXPLODE (X) · REGEN (RE) · LINE (L) · CLEAR · GRID · SNAP · ORTHO · WORK · VIDEOS · ABOUT · CONTACT · TOP'),
-  EXPLODE: () => { Letters.explode(); say(RM ? '<em>Motion is reduced on this device, so the name stays put.</em>' : '<b>EXPLODE</b> 1 object exploded into ' + Letters.count() + ' letters. Type REGEN to put it back.'); },
-  REGEN: () => { Letters.regen(); say('<b>REGEN</b> Regenerating model.'); },
+  HELP: () => say('<b>Commands:</b> LINE (L) · CLEAR · GRID · SNAP · ORTHO · WORK · SHOP · VIDEOS · ABOUT · CONTACT · TOP'),
   LINE: () => { go('cover'); say('<b>LINE</b> Specify first point: drag on the grid on the cover sheet.'); },
   CLEAR: () => { Board.clear(); say('<b>CLEAR</b> Erased all walls you drew.'); },
   GRID: () => { setToggle('tGrid', 'grid', !state.grid); say('<b>GRID</b> ' + (state.grid ? 'on' : 'off')); },
@@ -628,7 +623,7 @@ document.getElementById('copyEmail').addEventListener('click', () => {
   const fallback = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById('emailLink')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say('<b>SELECT</b> Email selected. Press Ctrl+C to copy it.'); };
   try { navigator.clipboard.writeText(email).then(done, fallback); } catch (e) { fallback(); }
 });
-const ALIAS = { X: 'EXPLODE', RE: 'REGEN', L: 'LINE', '?': 'HELP', E: 'CLEAR', ERASE: 'CLEAR' };
+const ALIAS = { L: 'LINE', '?': 'HELP', E: 'CLEAR', ERASE: 'CLEAR' };
 function run(raw) {
   const c = raw.trim().toUpperCase(); if (!c) return;
   const fn = COMMANDS[ALIAS[c] || c];
@@ -637,7 +632,6 @@ function run(raw) {
 const input = document.getElementById('cmdInput');
 input.addEventListener('keydown', e => { if (e.key === 'Enter' || (e.key === ' ' && input.value.trim())) { e.preventDefault(); run(input.value); input.value = ''; } if (e.key === 'Escape') { input.value = ''; input.blur(); } });
 document.querySelectorAll('.chips [data-cmd]').forEach(b => b.onclick = () => run(b.dataset.cmd));
-document.getElementById('explodeBtn').onclick = () => run(Letters.isExploded() ? 'REGEN' : 'EXPLODE');
 // Like a CAD app: start typing anywhere and it goes to the command line.
 addEventListener('keydown', e => {
   if (e.target.closest('input,textarea,[contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -701,7 +695,7 @@ const Board = (() => {
     }
     requestAnimationFrame(frame);
   }
-  const onUI = e => e.target.closest('a,button,.ch,input');
+  const onUI = e => e.target.closest('a,button,input');
   cover.addEventListener('pointerdown', e => {
     if (e.pointerType === 'touch' || e.button !== 0 || onUI(e)) return;
     start = snap(local(e)); mouse = local(e); cover.setPointerCapture(e.pointerId); e.preventDefault();
@@ -739,83 +733,6 @@ const Board = (() => {
     xh.style.display = show ? 'block' : 'none';
     if (show) { h.style.top = e.clientY + 'px'; v.style.left = e.clientX + 'px'; box.style.left = tip.style.left = e.clientX + 'px'; box.style.top = tip.style.top = e.clientY + 'px'; tip.textContent = x + ', ' + y; }
   }, { passive: true });
-})();
-
-/* ---------------- the name: throwable letters ---------------- */
-const Letters = (() => {
-  const h1 = document.getElementById('name');
-  h1.setAttribute('aria-label', SITE.name);
-  h1.innerHTML = [...SITE.name].map(c => '<span class="ch" aria-hidden="true">' + (c === ' ' ? '&nbsp;' : c) + '</span>').join('');
-  const els = [...h1.querySelectorAll('.ch')];
-  const L = els.map(el => ({ el, x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, rest: { x: 0, y: 0, w: 0, h: 0 }, held: false }));
-  let mode = 'spring', grab = null, last = null, mouse = null;
-  function measure() {
-    const cr = cover.getBoundingClientRect();
-    L.forEach(l => { l.el.style.transform = 'none'; const r = l.el.getBoundingClientRect(); l.rest = { x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height }; });
-    L.forEach(l => apply(l));
-  }
-  function apply(l) { l.el.style.transform = 'translate(' + l.x.toFixed(1) + 'px,' + l.y.toFixed(1) + 'px) rotate(' + l.r.toFixed(2) + 'deg)'; }
-  function step() {
-    const W = cover.clientWidth, H = cover.clientHeight;
-    L.forEach(l => {
-      if (l.held) return;
-      if (mode === 'spring') {
-        l.vx += -l.x * .06; l.vy += -l.y * .06; l.vr += -l.r * .06;
-        if (mouse && FINE) {   // letters lean away from the cursor
-          const cx = l.rest.x + l.rest.w / 2 + l.x, cy = l.rest.y + l.rest.h / 2 + l.y, dx = cx - mouse.x, dy = cy - mouse.y, d = Math.hypot(dx, dy);
-          if (d < 140 && d > 1) { const f = (140 - d) / 140 * 1.6; l.vx += dx / d * f; l.vy += dy / d * f; l.vr += dx / d * f * .6; }
-        }
-        l.vx *= .82; l.vy *= .82; l.vr *= .82;
-      } else {
-        l.vy += .9; l.vx *= .995; l.vr *= .99;
-        const floor = H - 8 - (l.rest.y + l.rest.h), left = -l.rest.x + 4, right = W - 4 - (l.rest.x + l.rest.w), ceil = -l.rest.y;
-        if (l.y > floor) { l.y = floor; l.vy *= -.38; l.vx *= .86; l.vr *= .7; }
-        if (l.y < ceil) { l.y = ceil; l.vy *= -.4; }
-        if (l.x < left) { l.x = left; l.vx *= -.5; }
-        if (l.x > right) { l.x = right; l.vx *= -.5; }
-      }
-      l.x += l.vx; l.y += l.vy; l.r += l.vr;
-    });
-    if (mode === 'fall') {   // letters bump into each other
-      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
-        const a = L[i], b = L[j];
-        const ax = a.rest.x + a.rest.w / 2 + a.x, ay = a.rest.y + a.rest.h / 2 + a.y, bx = b.rest.x + b.rest.w / 2 + b.x, by = b.rest.y + b.rest.h / 2 + b.y;
-        const min = (Math.min(a.rest.w, a.rest.h) + Math.min(b.rest.w, b.rest.h)) * .42, dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1;
-        if (d < min) { const p = (min - d) / 2, ux = dx / d, uy = dy / d;
-          if (!a.held) { a.x -= ux * p; a.y -= uy * p; a.vx -= ux * .4; a.vy -= uy * .4; }
-          if (!b.held) { b.x += ux * p; b.y += uy * p; b.vx += ux * .4; b.vy += uy * .4; } }
-      }
-    }
-    L.forEach(apply);
-    requestAnimationFrame(step);
-  }
-  els.forEach((el, i) => {
-    el.addEventListener('pointerdown', e => {
-      const l = L[i]; l.held = true; el.classList.add('held'); el.setPointerCapture(e.pointerId);
-      grab = { l, ox: e.clientX - l.x, oy: e.clientY - l.y }; last = { x: e.clientX, y: e.clientY, t: performance.now() }; e.preventDefault();
-    });
-    el.addEventListener('pointermove', e => {
-      if (!grab || grab.l !== L[i]) return;
-      const now = performance.now(), dt = Math.max(16, now - last.t);
-      grab.l.vx = (e.clientX - last.x) / dt * 16; grab.l.vy = (e.clientY - last.y) / dt * 16;
-      grab.l.x = e.clientX - grab.ox; grab.l.y = e.clientY - grab.oy; grab.l.r = grab.l.vx * 1.5;
-      last = { x: e.clientX, y: e.clientY, t: now };
-    });
-    const drop = () => { if (!grab || grab.l !== L[i]) return; grab.l.held = false; el.classList.remove('held');
-      if (mode === 'spring' && Math.hypot(grab.l.vx, grab.l.vy) > 14) { mode = 'fall'; say('<b>THROW</b> That letter took the rest with it. Type REGEN to rebuild.'); }
-      grab = null; };
-    el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
-  });
-  cover.addEventListener('pointermove', e => { const r = cover.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; });
-  cover.addEventListener('pointerleave', () => mouse = null);
-  addEventListener('resize', () => { const m = mode; L.forEach(l => { l.x = l.y = l.r = 0; }); measure(); mode = m === 'fall' ? 'spring' : m; });
-  document.fonts.ready.then(measure); measure();
-  if (!RM) requestAnimationFrame(step);
-  return {
-    explode() { if (RM) return; mode = 'fall'; L.forEach(l => { l.vx = (Math.random() - .5) * 26; l.vy = -8 - Math.random() * 14; l.vr = (Math.random() - .5) * 18; }); document.getElementById('explodeBtn').textContent = 'Put it back'; },
-    regen() { mode = 'spring'; document.getElementById('explodeBtn').textContent = 'Explode the name'; },
-    isExploded: () => mode === 'fall', count: () => L.length,
-  };
 })();
 
 /* dimension labels over the roles, measured live */
