@@ -486,7 +486,7 @@ if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { pic.classList.add('go'); io.disconnect(); } }, { threshold: .5 });
   io.observe(pic);
 }
-const BUY_LINK = '';   // the shop's https link goes here
+const BUY_LINK = 'https://8052372790352.gumroad.com/l/wyjfgp';   // the shop's https link goes here
 if (/^https:\/\//.test(BUY_LINK)) { const b = document.getElementById('buyBtn'); b.href = BUY_LINK; b.textContent = 'Buy Draftline'; b.removeAttribute('aria-disabled'); b.removeAttribute('role'); }
 </script>
 </body></html>
