@@ -49,7 +49,7 @@ a{color:inherit}
 .cream{--ink:#e9dec5;--ink-2:#fff;--ink-3:#d5ccb8;--grid:#dfd5bd;--grid-2:#d5ccb8;--rule:#bdb1a5;--fg:#153a37;--muted:#575250;--faint:#5f4f47;--amber:#1d692c;--amber-2:#153a37;--amber-ink:#fff;--cyan:#24716b;--red:#24716b}
 .sage{--ink:#ccd8cf;--ink-2:#fff;--ink-3:#c1d8ca;--grid:#c1d8ca;--grid-2:#b0cec4;--rule:#91b9b4;--fg:#153a37;--muted:#2f5751;--faint:#2f5751;--amber:#1d692c;--amber-2:#153a37;--amber-ink:#fff;--cyan:#24716b;--red:#24716b}
 .clay{--ink:#5f4f47;--ink-2:#575250;--ink-3:#575250;--grid:#575250;--grid-2:#817067;--rule:#8c7773;--fg:#e9dec5;--muted:#d9cec1;--faint:#d5ccb8;--amber:#d9e548;--amber-2:#d0e000;--cyan:#9dd5ca;--red:#d9e548}
-.project{--amber:#abdd35}.project.flip{--amber:#7dc9be}#vellum{--amber:#8ecc9a}.project.atlas{--amber:#dfd5bd}
+.project{--amber:#abdd35}.project.flip{--amber:#7dc9be}#vellum{--amber:#8ecc9a}
 .ribbon{display:flex;height:26px}
 .ribbon i{flex:1 1 0;min-width:0;transition:flex-grow .3s ease}
 .ribbon i:hover{flex-grow:9}
@@ -383,7 +383,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px}
       <div class="hatch-head"><h4>A few hatches from Draftline's library</h4><span>tap one to change its scale</span></div>
       <div class="hatches" id="hatches"></div>
 
-      <article class="project flip">
+      <article class="project flip" id="bimline">
         <div class="shot-wrap">
           <div class="shot">
             <div class="chrome"><i></i><i></i><i></i><span>Bimline · Sample house</span>
@@ -396,8 +396,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px}
           </div>
         </div>
         <div class="proj-copy">
-          <div class="kicker">MY BIM APP · WINDOWS · COMING SOON</div>
+          <div class="kicker">MY BIM APP · WINDOWS</div>
           <h3>Bimline</h3>
+          <p class="cost" style="margin:0 0 12px;font-size:20px;font-weight:600;color:var(--amber)">Coming soon</p>
           <p>My BIM app for drawing a building fast. You draw the house once, and the <strong>floor plans, sections, elevations and 3D</strong> all come from the same model, side by side.</p>
           <p>Walls are built in <strong>real layers</strong> that join cleanly at the corners. When the house is ready, lay your drawings out on <strong>sheets</strong>.</p>
           <ul class="feats">
@@ -442,25 +443,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px}
         </div>
       </article>
 
-      <article class="project flip atlas">
-        <div class="mono-card" aria-label="Atlas: black, white and grey colour scheme">
-          <div style="display:flex;gap:16px;align-items:center"><div class="mark" aria-hidden="true">A</div>
-            <div><div class="mono" style="font-size:11px;letter-spacing:.1em;color:#9a9a9a">GREY PALETTES</div><div style="font-size:22px;font-weight:600">Black &amp; white · warm · cool</div></div></div>
-          <div class="swatches" aria-hidden="true"><i style="background:#000"></i><i style="background:#1a1a1a"></i><i style="background:#333"></i><i style="background:#4d4d4d"></i><i style="background:#666"></i><i style="background:#808080"></i><i style="background:#999"></i><i style="background:#b3b3b3"></i><i style="background:#ccc"></i><i style="background:#e6e6e6"></i><i style="background:#fff"></i></div>
-          <div class="swatches" aria-hidden="true"><i style="background:#2b2826"></i><i style="background:#45403c"></i><i style="background:#625b55"></i><i style="background:#847b74"></i><i style="background:#a69e97"></i><i style="background:#c8c1ba"></i><i style="background:#e4dfda"></i><i style="background:#f3f0ed"></i></div>
-          <div class="mods" aria-label="Modules">
-            <span>Architecture</span><span>Structure</span><span>Steel</span><span>Wood</span><span>Rebar</span><span>MEP</span><span>Clash</span><span>Civil</span><span>Sitework</span><span>Planning</span><span>Phases</span><span>Cost</span><span>Furniture</span><span>Drafting</span><span>Analysis</span><span>Scripting</span>
-          </div>
-        </div>
-        <div class="proj-copy">
-          <div class="kicker">MY CUSTOM BUILD · BIM</div>
-          <h3>Atlas</h3>
-          <p>My own custom build of an open-source BIM app. I restyled it in black, white and warm and cool greys, with three ready-made grey palettes in the colour picker. I build and install it myself from the source code.</p>
-          <p class="credit">Built on Lapin, open source (MIT licence).</p>
-          <div class="tags"><span class="tag">Rust</span><span class="tag">TypeScript</span><span class="tag">Tauri</span><span class="tag">Windows installer</span></div>
-        </div>
-      </article>
-
       <div class="next">
         <canvas id="pencil" width="640" height="400" aria-label="A floor plan being drawn line by line"></canvas>
         <div>
@@ -477,9 +459,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px}
     <div class="wrap">
       <div class="sheet-head"><span class="sheet-no">A-151</span><h2>Shop</h2><span class="meta">APPS + DRAWING JOBS</span></div>
       <h3 class="shelf">Apps</h3>
-      <ul class="goods two">
+      <ul class="goods">
         <li><h3>Vellum</h3><p class="cost">Free</p><p>Sketch on trace paper, to scale. For Windows, Mac and Linux.</p><a class="btn primary" href="https://github.com/Sisyphus22/vellum-sketch/releases/latest" target="_blank" rel="noopener">Download free ↗</a></li>
         <li><h3>Draftline CAD</h3><p class="cost">$85 AUD <small>coming soon</small></p><p>Precise 2D drafting, with graphic styles and 3D to see it. Pay once, for Windows.</p><a class="btn" href="draftline.html">See Draftline</a></li>
+        <li><h3>Bimline</h3><p class="cost">Coming soon</p><p>Draw the house once and get plans, sections, elevations and 3D. For Windows.</p><a class="btn" href="#bimline">See Bimline</a></li>
       </ul>
       <h3 class="shelf">Drawing jobs</h3>
       <ul class="goods">
@@ -527,7 +510,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px}
       <div class="about">
         <div>
           <p>I'm a designer and CAD professional, finishing my <strong>Bachelor of Interior Architecture (Honours)</strong>. My job is to draw the plan: where every wall stands, where it opens, how you get up the stairs. The architect examines it, and we work it out together.</p>
-          <p>I draft in <strong>AutoCAD</strong>, model in <strong>BIM</strong> with <strong>Revit</strong>, <strong>Archicad</strong>, <strong>Vectorworks</strong> and my own builds of open-source BIM apps, <strong>Bimline</strong> and <strong>Atlas</strong>, model in 3D with <strong>Autodesk Fusion</strong>, and produce <strong>architectural visualisations</strong> in <strong>Twinmotion</strong>, <strong>Lumion</strong>, <strong>D5 Render</strong> and <strong>V-Ray</strong> so everyone can see the space before it's built.</p>
+          <p>I draft in <strong>AutoCAD</strong>, model in <strong>BIM</strong> with <strong>Revit</strong>, <strong>Archicad</strong>, <strong>Vectorworks</strong> and <strong>Bimline</strong>, my own build of an open-source BIM app, model in 3D with <strong>Autodesk Fusion</strong>, and produce <strong>architectural visualisations</strong> in <strong>Twinmotion</strong>, <strong>Lumion</strong>, <strong>D5 Render</strong> and <strong>V-Ray</strong> so everyone can see the space before it's built.</p>
           <p>I also build AI-powered apps. Draftline CAD came from that: a drafting tool shaped by the way I actually draw.</p>
           <div class="collab" aria-label="How a plan gets made"><span>I draw the plan</span><i>→</i><span>architect examines it</span><i>→</i><span>we refine it together</span></div>
           <ul class="what">
@@ -545,7 +528,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px}
           <div class="row" role="row"><div class="k" role="cell">Drawn by</div><div class="v lg" role="cell" data-name>Valeria</div></div>
           <div class="row" role="row"><div class="k" role="cell">Discipline</div><div class="v" role="cell">Designer · CAD professional · AI app developer</div></div>
           <div class="row" role="row"><div class="k" role="cell">Study</div><div class="v" role="cell">Bachelor of Interior Architecture (Honours), finishing</div></div>
-          <div class="row" role="row"><div class="k" role="cell">Software</div><div class="v" role="cell">AutoCAD · Revit · Archicad · Vectorworks · Autodesk Fusion · My own: Draftline CAD, Vellum · My builds: Bimline, Atlas</div></div>
+          <div class="row" role="row"><div class="k" role="cell">Software</div><div class="v" role="cell">AutoCAD · Revit · Archicad · Vectorworks · Autodesk Fusion · My own: Draftline CAD, Vellum · My build: Bimline (coming soon)</div></div>
           <div class="row" role="row"><div class="k" role="cell">Rendering</div><div class="v" role="cell">Twinmotion · Lumion · D5 Render · V-Ray</div></div>
           <div class="row" role="row"><div class="k" role="cell">Works with</div><div class="v" role="cell">Architects, builders, clients</div></div>
           <div class="row" role="row"><div class="k" role="cell">Contact</div><div class="v" role="cell">vmorich@yahoo.com<br>0407 238 044</div></div>
