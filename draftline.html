@@ -5,6 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Azeret+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap">
+
 <style>
 /* Layout: one long drafting sheet. Fixed CAD chrome (top bar + command line) frames a stack of
    "sheets": cover (interactive grid + throwable name), work, videos, title block. */
@@ -432,7 +433,8 @@ body{margin:0;padding-bottom:0}img{max-width:100%}
   <div class="buy">
     <div><p class="amount">$85 <small>AUD</small></p>
       <p>Australian dollars. Pay once and it's yours to keep. No monthly payments.</p>
-            <p class="cur-head">About the same in other money</p>
+      
+      <p class="cur-head">About the same in other money</p>
       <ul class="cur">
         <li><span>United States</span><b>US$55</b></li>
         <li><span>New Zealand</span><b>NZ$103</b></li>
@@ -469,8 +471,14 @@ body{margin:0;padding-bottom:0}img{max-width:100%}
   <div class="wrap"><div class="txt"><h2 id="footTitle">Draw yours next</h2><p>From the first wall to the last sheet.</p><a class="btn" href="#buy">See the price</a></div></div>
   <img src="media/wash-deck-house.jpg" width="1344" height="756" alt="Watercolour of a small timber house with a deck among native plants">
 </section>
+<section class="own" id="copyright" aria-labelledby="ownTitle"><div class="wrap">
+  <h2 id="ownTitle" style="font-size:1.35rem;margin:0 0 .5em">Please don’t copy Draftline</h2>
+  <p style="max-width:68ch;margin:0 0 .7em">Draftline CAD is © 2026 Plan &amp; Form Studio. All rights reserved. It is protected by copyright law in Australia and in other countries.</p>
+  <p style="max-width:68ch;margin:0 0 .7em">You may not copy it, share it, resell it, or change it and call it yours without written permission. If you want to sell your own drawing app, please build your own from the start.</p>
+  <p style="max-width:68ch;margin:0">What you draw with Draftline is always yours. Draftline also uses some open-source parts, which belong to the people who made them.</p>
+</div></section>
 </main>
-<footer><div class="wrap"><span>© 2026 Plan &amp; Form Studio</span><span>Watercolours made with AI (Nano Banana)</span><span>AutoCAD is a trademark of Autodesk and SketchUp of Trimble. Draftline is not connected with either.</span><span><a href="./">Back to Plan &amp; Form Studio</a></span></div></footer>
+<footer><div class="wrap"><span>© 2026 Plan &amp; Form Studio. All rights reserved.</span><span>Watercolours made with AI (Nano Banana)</span><span>AutoCAD is a trademark of Autodesk and SketchUp of Trimble. Draftline is not connected with either.</span><span><a href="./">Back to Plan &amp; Form Studio</a></span></div></footer>
 <script>
 if ('IntersectionObserver' in window) {
   document.documentElement.classList.add('js');
