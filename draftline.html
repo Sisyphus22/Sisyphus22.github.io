@@ -274,6 +274,20 @@ body{margin:0;padding-bottom:0}img{max-width:100%}
 .foot .btn:hover{background:#2f5751;border-color:#2f5751;color:#fff}
 @media (max-width:700px){.foot .wrap{position:relative;z-index:1;padding-top:44px}.foot .txt{margin-left:0}.foot img{height:auto;aspect-ratio:4/3;margin-top:-20px}}
 .price-in{font:500 14px var(--mono);color:var(--muted)}
+/* The clean drawing lies over the pencil one and is wiped away once, left to right, when it comes into view. */
+.sheetpic .over{display:none;position:absolute;inset:0;-webkit-mask:linear-gradient(90deg,transparent 40%,#000 60%) 100% 0/300% 100% no-repeat;mask:linear-gradient(90deg,transparent 40%,#000 60%) 100% 0/300% 100% no-repeat;transition:-webkit-mask-position 5s ease-in-out .6s,mask-position 5s ease-in-out .6s}
+.js .sheetpic .over{display:block}.js .go .over{-webkit-mask-position:0 0;mask-position:0 0}
+@media (prefers-reduced-motion:reduce){.js .sheetpic .over{display:none}}
+@media print{.js .sheetpic .over{display:none}}
+.sheetpic{background:#fff;overflow:hidden}.sheetpic img{border-radius:6px}
+.big3 li{font-size:17px;line-height:1.45;padding:18px 20px}.big3 li b{font-size:13px;margin-bottom:8px;color:var(--amber);text-transform:none;letter-spacing:.02em}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}.pair .sheetpic img{aspect-ratio:3/2;object-fit:contain}
+.chips{list-style:none;margin:40px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.chips li{background:var(--ink-2);border:1px solid var(--rule);border-radius:20px;padding:6px 14px;font-size:15px}
+.small{margin:14px 0 0;font-size:15px;color:var(--muted)}
+.ribpic{overflow-x:auto;margin-bottom:24px}.ribpic img{border-radius:6px}
+.tabs7{grid-template-columns:repeat(4,minmax(0,1fr))}
+.split3{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px;align-items:center}
+@media (max-width:760px){.pair,.split3{grid-template-columns:1fr}.tabs7{grid-template-columns:repeat(2,minmax(0,1fr))}.ribpic img{width:1100px;max-width:none}.feats.big3{grid-template-columns:1fr}}
 .sheets{display:grid;gap:56px}
 .sheets figure{margin:0}
 .sheets figcaption{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin-top:16px}
@@ -303,12 +317,12 @@ body{margin:0;padding-bottom:0}img{max-width:100%}
         <path d="M14 2v60M28 2v60M42 2v60M2 18h60M2 32h60M2 46h60" stroke="#2f5751" stroke-width="1"/>
         <path d="M14 48 L48 16" stroke="#abdd35" stroke-width="6" stroke-linecap="round"/><path d="M14 48 H52" stroke="#abdd35" stroke-width="6" stroke-linecap="round"/>
         <path d="M22 48 A9 9 0 0 0 20.5 42.5" stroke="#abdd35" stroke-width="3" fill="none"/><circle cx="48" cy="16" r="5" fill="#abdd35"/></svg><span>Plan &amp; Form Studio</span></a>
-  <nav class="nav" aria-label="Sections"><a href="#see">See it</a><a href="#does">What it does</a><a href="#buy">Price</a><a href="#questions">Questions</a></nav>
+  <nav class="nav" aria-label="Sections"><a href="#styles">Styles</a><a href="#does">What it does</a><a href="#buy">Price</a><a href="#questions">Questions</a></nav>
 </div></header>
 <main>
 <section class="hero"><div class="wrap">
   <h1>Draftline CAD</h1>
-  <p class="big">Draw the plan once. Get the 3D, the elevations and the sections from it.</p>
+  <p class="big">Precise 2D drawing and drafting, with 3D built in to see it.</p>
   <p class="lede">A drafting app for Windows, made by a designer for <strong>houses and interiors</strong>.</p>
   <div class="cta"><a class="btn primary" href="#buy">See the price</a><a class="btn" href="#does">What it does</a></div>
 </div>
@@ -316,18 +330,77 @@ body{margin:0;padding-bottom:0}img{max-width:100%}
 </section>
 <div class="ribbon" aria-hidden="true"><i style="background:#e9dec5"></i><i style="background:#dfd5bd"></i><i style="background:#d5ccb8"></i><i style="background:#d9cec1"></i><i style="background:#cbc0b4"></i><i style="background:#bdb1a5"></i><i style="background:#ab9f8c"></i><i style="background:#ccc1ba"></i><i style="background:#bbaaa2"></i><i style="background:#a7928a"></i><i style="background:#8c7773"></i><i style="background:#84726c"></i><i style="background:#817067"></i><i style="background:#5f4f47"></i><i style="background:#c0bcbc"></i><i style="background:#979193"></i><i style="background:#888284"></i><i style="background:#7c7578"></i><i style="background:#686264"></i><i style="background:#605a5a"></i><i style="background:#575250"></i><i style="background:#8ecc9a"></i><i style="background:#6cc08e"></i><i style="background:#67b97d"></i><i style="background:#3ca871"></i><i style="background:#2d9457"></i><i style="background:#2a8d54"></i><i style="background:#257e46"></i><i style="background:#72ba85"></i><i style="background:#5ab576"></i><i style="background:#44a660"></i><i style="background:#329f56"></i><i style="background:#2d954f"></i><i style="background:#298a3a"></i><i style="background:#1d692c"></i><i style="background:#91c886"></i><i style="background:#80c87a"></i><i style="background:#68bc4f"></i><i style="background:#54b23f"></i><i style="background:#3caa35"></i><i style="background:#2c9429"></i><i style="background:#247f1f"></i><i style="background:#abdd35"></i><i style="background:#9bcc27"></i><i style="background:#98bd25"></i><i style="background:#90b70c"></i><i style="background:#7fa511"></i><i style="background:#749a00"></i><i style="background:#6a8d00"></i><i style="background:#d9e548"></i><i style="background:#d0e000"></i><i style="background:#ccd71b"></i><i style="background:#c1da00"></i><i style="background:#a6ba00"></i><i style="background:#92a200"></i><i style="background:#889100"></i><i style="background:#ccd8cf"></i><i style="background:#c1d8ca"></i><i style="background:#b0cec4"></i><i style="background:#afcac3"></i><i style="background:#91b9b4"></i><i style="background:#8bb6b2"></i><i style="background:#7ba6a2"></i><i style="background:#9dd5ca"></i><i style="background:#8fd0c5"></i><i style="background:#7dc9be"></i><i style="background:#4db9aa"></i><i style="background:#39b19f"></i><i style="background:#34a592"></i><i style="background:#329f8b"></i><i style="background:#65857e"></i><i style="background:#5a7c77"></i><i style="background:#486f68"></i><i style="background:#426560"></i><i style="background:#2f5751"></i><i style="background:#224b48"></i><i style="background:#153a37"></i><i style="background:#90b3b1"></i><i style="background:#79aaa5"></i><i style="background:#669c96"></i><i style="background:#5c9690"></i><i style="background:#367d77"></i><i style="background:#24716b"></i></div>
 <section class="real"><div class="wrap">
-  <p>And this is a house drawn in Draftline.</p>
-  <div class="shot"><div class="chrome"><i></i><i></i><i></i><span>Sample house.dl · 3D</span></div>
-  <img src="media/draftline-3d.jpg" width="1600" height="1000" alt="A brick house with a metal hip roof, tall windows and a glass front door, shown in Draftline's 3D view"></div>
+  <p>And this is drawn in Draftline, by the designer who made it.</p>
+  <div class="shot sheetpic"><img src="media/dl-elevations-pencil.jpg" width="1400" height="757" alt="East and south elevations of a two-storey house in a pencil style, with timber and stone walls, hatched trees and people"><img class="over" src="media/dl-elevations-clean.jpg" width="1400" height="757" alt=""></div>
+</div></section>
+
+<section id="what"><div class="wrap">
+  <div class="sheet-head"><h2>A 2D drafting tool first</h2></div>
+  <ul class="feats three big3">
+    <li><b>Like AutoCAD</b>Precise 2D drawing at real size: snaps, layers, line weights, dimensions, blocks and typed commands.</li>
+    <li><b>A bit like SketchUp</b>3D is built in. It grows from your plan, so you can see how it could look one day.</li>
+    <li><b>Ready to show</b>Graphic styles turn the same drawing into pencil, pen, watercolour and more.</li>
+  </ul>
 </div></section>
 
 <section id="see"><div class="wrap">
-  <div class="sheet-head"><h2>One house, every drawing</h2></div>
+  <div class="sheet-head"><h2>Plans and elevations that agree</h2></div>
   <div class="sheets">
     <figure><div class="shot"><img src="media/draftline-plan.png" width="1600" height="1000" loading="lazy" alt="The floor plan of the sample house in Draftline, with walls, doors, windows and room names with their areas"></div>
       <figcaption><b>The plan</b><span>Draw walls at real size, then click to add doors and windows. Room tags work out the area for you.</span></figcaption></figure>
     <figure><div class="shot"><img src="media/draftline-elevation.png" width="1600" height="1000" loading="lazy" alt="The south elevation of the same house in Draftline, with heights, trees, people and a car"></div>
       <figcaption><b>The elevations</b><span>All four sides are drawn from the plan, with heights, trees and people. Change the plan, press Update views, and they follow.</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section id="styles" class="cream"><div class="wrap">
+  <div class="sheet-head"><h2>One drawing, many styles</h2></div>
+  <p class="lede">Draw it once, then choose how it looks. Your drawing stays exact underneath.</p>
+  <div class="sheets">
+    <figure><div class="shot sheetpic"><img src="media/dl-elevations-clean.jpg" width="1400" height="757" loading="lazy" alt="The same two elevations in clean black lines with grey trees and people"></div>
+      <figcaption><b>Clean black and grey</b><span>The same house as the pencil drawing at the top, in another style.</span></figcaption></figure>
+    <div class="pair">
+    <figure><div class="shot sheetpic"><img src="media/dl-plan-pen.jpg" width="1510" height="998" loading="lazy" alt="A floor plan in pen, with blue trees, soft shadows, section lines and elevation markers"></div>
+      <figcaption><b>Pen, with trees and shadows</b><span>For showing people.</span></figcaption></figure>
+    <figure><div class="shot sheetpic"><img src="media/dl-plan-pencil.jpg" width="1020" height="560" loading="lazy" alt="The same floor plan in loose pencil lines that cross at the corners"></div>
+      <figcaption><b>Loose pencil</b><span>For early ideas.</span></figcaption></figure>
+    </div>
+  </div>
+  <ul class="chips" aria-label="Graphic styles in Draftline"><li>Fine-liner pen</li><li>Pencil</li><li>Black marker</li><li>Pen and watercolour</li><li>Blue construction lines</li><li>Sketch render</li><li>Storybook ink</li><li>Watercolour</li><li>Graphite</li><li>Warm light</li><li>Card model</li></ul>
+</div></section>
+
+<section id="site"><div class="wrap">
+  <div class="sheet-head"><h2>Put it on real ground</h2></div>
+  <ul class="feats three big3">
+    <li><b>Find the place</b>Pick your site and bring in ground contours, streets and nearby buildings from open maps.</li>
+    <li><b>Shape the land</b>Make a slope, add landforms, or load a surveyor's contours.</li>
+    <li><b>See it everywhere</b>The ground shows in your sections, your elevations and the 3D.</li>
+  </ul>
+  <p class="small">Open map contours show the lie of the land. For a real project, use a survey.</p>
+</div></section>
+
+<section id="tools" class="clay"><div class="wrap">
+  <div class="sheet-head"><h2>Everything in the ribbon on top</h2></div>
+  <div class="shot ribpic" tabindex="0" role="region" aria-label="Draftline's ribbon, scroll sideways on a phone"><img src="media/dl-ribbon.png" width="2000" height="282" loading="lazy" alt="The ribbon at the top of Draftline, with seven tabs and rows of drawing tools"></div>
+  <ul class="feats tabs7">
+    <li><b>Draw</b>Lines, walls, doors, dimensions, views</li>
+    <li><b>Toolkit</b>Layers, text sizes, markers and levels</li>
+    <li><b>Site</b>Location, terrain, sun and wind</li>
+    <li><b>Check</b>Ramps, turning circles, parking and areas</li>
+    <li><b>Present</b>Looks, skies, people and backgrounds</li>
+    <li><b>Landscape</b>Plants, paving, decks and water</li>
+    <li><b>Details</b>Kitchens, stairs and wall details</li>
+    <li><b>On every tab</b>Open, save, export and plot to PDF</li>
+  </ul>
+</div></section>
+
+<section id="threed"><div class="wrap">
+  <div class="sheet-head"><h2>See it in 3D</h2></div>
+  <div class="split3">
+    <div class="shot"><div class="chrome"><i></i><i></i><i></i><span>Sample house.dl · 3D</span></div>
+    <img src="media/draftline-3d.jpg" width="1600" height="1000" loading="lazy" alt="A brick house with a metal hip roof, tall windows and a glass front door, shown in Draftline's 3D view"></div>
+    <div><p class="lede">You draw in 2D. The 3D is a preview that helps you and your client picture it.</p>
+    <p class="lede">Turn on the sun and shadows, or show it as a white model.</p></div>
   </div>
 </div></section>
 
@@ -390,8 +463,14 @@ body{margin:0;padding-bottom:0}img{max-width:100%}
   <img src="media/wash-deck-house.jpg" width="1344" height="756" alt="Watercolour of a small timber house with a deck among native plants">
 </section>
 </main>
-<footer><div class="wrap"><span>© 2026 Plan &amp; Form Studio</span><span>Watercolours made with AI (Nano Banana)</span><span><a href="./">Back to Plan &amp; Form Studio</a></span></div></footer>
+<footer><div class="wrap"><span>© 2026 Plan &amp; Form Studio</span><span>Watercolours made with AI (Nano Banana)</span><span>AutoCAD is a trademark of Autodesk and SketchUp of Trimble. Draftline is not connected with either.</span><span><a href="./">Back to Plan &amp; Form Studio</a></span></div></footer>
 <script>
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('js');
+  const pic = document.querySelector('.real .sheetpic');
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { pic.classList.add('go'); io.disconnect(); } }, { threshold: .5 });
+  io.observe(pic);
+}
 const BUY_LINK = '';   // the shop's https link goes here
 if (/^https:\/\//.test(BUY_LINK)) { const b = document.getElementById('buyBtn'); b.href = BUY_LINK; b.textContent = 'Buy Draftline'; b.removeAttribute('aria-disabled'); b.removeAttribute('role'); }
 </script>
